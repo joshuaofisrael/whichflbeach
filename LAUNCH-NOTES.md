@@ -4,7 +4,7 @@ whichflbeach.com is a static site. Page paths stay root-relative (`/assets/...`,
 
 `GA4_ID` in `_build/build.py` is a public GA4 measurement ID. It is an empty string until you paste yours (`G-XXXXXXXXXX`). Do not put API secrets in the repo.
 
-`python3 _build/check.py --launch` exits 1 while `GA4_ID` is empty. It also exits 1 if any page is missing the Cloudflare Web Analytics beacon or the GA4 loader (`gtag/js`, Consent Mode v2 defaults denied, `assets/consent.js`).
+`python3 _build/check.py --launch` exits 1 while `GA4_ID` is empty. It also exits 1 if any page is missing the Cloudflare Web Analytics beacon or the GA4 tag in the head (`gtag/js` on every visit, Consent Mode v2, `assets/consent.js`).
 
 ## Launch commands
 
@@ -19,8 +19,8 @@ python3 _build/legal_gate.py check
 `--launch` is the only flag that removes `noindex`. It keeps root-relative paths and `CNAME`, and it adds all of the following on every page:
 
 - Cloudflare Web Analytics beacon
-- Google Analytics 4 with Consent Mode v2 defaults denied (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`)
-- `assets/consent.js`, which loads `gtag` only after the visitor accepts
+- Google Analytics 4 in the head on every visit, with Consent Mode v2. In the EEA, UK and Switzerland, analytics storage defaults to denied until Accept. Elsewhere it defaults to granted. A stored Reject is applied before the config call. Ad storage stays denied.
+- `assets/consent.js`, which stores Accept or Reject and calls `gtag('consent', 'update', ...)`
 - a footer link labeled Cookie settings
 
 The same build rewrites these files and does not drop them:

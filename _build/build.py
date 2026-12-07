@@ -64,11 +64,13 @@ LOGO = '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" focus
 NAV = [("/", "Home"), ("/beaches/", "Beaches"), ("/regions/", "Regions"), ("/guides/best-shelling/", "Shelling"), ("/guides/how-to-pick-a-florida-beach/", "How to pick")]
 
 def analytics_tags():
-    # Preview stays free of the beacon and of Google. Launch adds both.
-    # gtag.js is not requested until consent.js calls loadGA4 after Accept.
+    # Preview stays free of the beacon and of Google.
+    # Launch: Consent Mode v2 advanced. gtag.js loads in the head on every visit.
+    # Region default (denied) is first. A stored Reject is applied before config.
     if not LAUNCH:
-        return "<!-- cf-beacon: added by the launch flag -->"
-    ga = """<script>
+        return "", "<!-- cf-beacon: added by the launch flag -->"
+    head = """
+<script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent', 'default', {
@@ -76,46 +78,34 @@ gtag('consent', 'default', {
   'ad_user_data': 'denied',
   'ad_personalization': 'denied',
   'analytics_storage': 'denied',
-  'functionality_storage': 'denied',
-  'personalization_storage': 'denied',
-  'security_storage': 'granted',
+  'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],
   'wait_for_update': 500
 });
-gtag('set', 'ads_data_redaction', true);
-gtag('set', 'url_passthrough', true);
-window.GA4_ID = %s;
-window.loadGA4 = function(){
-  if(!window.GA4_ID || window.__ga4Loaded) return;
-  window.__ga4Loaded = true;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.GA4_ID;
-  document.head.appendChild(s);
-  gtag('js', new Date());
-  gtag('consent', 'update', {
-    'analytics_storage': 'granted',
-    'ad_storage': 'denied',
-    'ad_user_data': 'denied',
-    'ad_personalization': 'denied'
-  });
-  gtag('config', window.GA4_ID);
-};
-window.setGA4Consent = function(granted){
-  if(granted){ window.loadGA4(); return; }
-  if(window.__ga4Loaded){
-    gtag('consent', 'update', {
-      'analytics_storage': 'denied',
-      'ad_storage': 'denied',
-      'ad_user_data': 'denied',
-      'ad_personalization': 'denied'
-    });
+gtag('consent', 'default', {
+  'ad_storage': 'denied',
+  'ad_user_data': 'denied',
+  'ad_personalization': 'denied',
+  'analytics_storage': 'granted'
+});
+try {
+  var wfbConsent = localStorage.getItem('wfb_consent');
+  if (wfbConsent === 'denied') {
+    gtag('consent', 'update', {'analytics_storage': 'denied'});
+  } else if (wfbConsent === 'granted') {
+    gtag('consent', 'update', {'analytics_storage': 'granted'});
   }
-};
+} catch (e) {}
+window.GA4_ID = %s;
 </script>
-<script src="/assets/consent.js?v=1" defer></script>
-""" % json.dumps(GA4_ID)
+<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>
+<script>
+gtag('js', new Date());
+gtag('config', window.GA4_ID);
+</script>
+""" % (json.dumps(GA4_ID), GA4_ID)
+    consent = '<script src="/assets/consent.js?v=2" defer></script>\n'
     beacon = ("<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"%s\"}'></script><!-- End Cloudflare Web Analytics -->" % CF_BEACON_TOKEN)
-    return ga + beacon
+    return head, consent + beacon
 
 MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -221,7 +211,7 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, noindex=False, legal
         for i, (p, n) in enumerate(crumbs):
             items.append('<li><a href="%s">%s</a></li>' % (p, E(n)) if i < len(crumbs) - 1 else '<li aria-current="page">%s</li>' % E(n))
         bc = '<nav class="crumbs" aria-label="Breadcrumb"><ol>%s</ol></nav>' % "".join(items)
-    tags = analytics_tags()
+    head_analytics, tags = analytics_tags()
     legal_line = '<p class="legal-line">© 2026 Joshua Israel Ventures LLC. All rights reserved. Which FL Beach is a trade name of Joshua Israel Ventures LLC, a Florida limited liability company.</p>' if legal else ""
     cookie = ' | <a href="#cookie-settings" id="cookie-settings">Cookie settings</a>' if LAUNCH else ""
     adsense = ""  # AdSense detached 21 Nov 2026 until the account is approved (see seo-central/site-seo-rules.md). Do not re-add.
@@ -231,7 +221,7 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, noindex=False, legal
             '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>'
         ) % (ADSENSE_PUB, ADSENSE_PUB)
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">{head_analytics}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{canon}">
 <meta name="robots" content="{robots}">
 {adsense}
@@ -1201,16 +1191,16 @@ def about_legal():
 <h2>Indemnity</h2><p>You agree to indemnify Joshua Israel Ventures LLC against claims arising from your misuse of the site or your breach of these terms.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the State of Florida, without regard to conflict of law rules. Disputes will be resolved in the state or federal courts located in Florida, and you consent to their jurisdiction.</p>
 <h2>Changes</h2><p>We may update these terms. The date above is the latest version. Questions: <a href="/contact/">contact us</a>.</p>'''),
-    "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY_H}. This policy explains how Which FL Beach (whichflbeach.com), a trade name of Joshua Israel Ventures LLC, a Florida limited liability company, handles information.</p>
+    "/privacy/": ("Privacy Policy", f'''<p>Last updated 7 Dec 2026. This policy explains how Which FL Beach (whichflbeach.com), a trade name of Joshua Israel Ventures LLC, a Florida limited liability company, handles information.</p>
 <h2>Analytics</h2><p>The public site uses Cloudflare Web Analytics and Google Analytics 4.</p>
 <p>Cloudflare Web Analytics counts visits. It does not use cookies and does not track you across sites. The launch build includes that beacon on every page. The preview build does not include it.</p>
-<p>Google Analytics 4 measures page visits for this site. The launch build loads the Google tag (gtag) only after you accept the cookie banner. Until then, Google Consent Mode v2 defaults are denied for ad storage, ad user data, ad personalization, and analytics storage. If you accept, analytics storage is set to granted and the tag loads for our GA4 property. Ad storage stays denied until advertising consent is collected. If you reject, the tag is not loaded. Use the Cookie settings link in the footer to change your choice. That choice is stored in local storage in your browser. The preview build does not include Google Analytics 4.</p>
+<p>Google Analytics 4 measures page visits for this site. Google Analytics loads on every visit, using Google Consent Mode v2. In the EEA, UK and Switzerland, analytics cookies are set only after Accept, and before that only cookieless pings are sent. Elsewhere, analytics is on by default, and visitors can turn it off with Reject or Cookie settings, or with the <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener">Google Analytics opt-out add-on</a>. Ad storage, ad user data, and ad personalization stay denied. Use the Cookie settings link in the footer to change your choice. That choice is stored in local storage in your browser. The preview build does not include Google Analytics 4.</p>
 <h2>Contact</h2><p>If you email {CONTACT}, we use your message and your address to reply. We keep them only as long as we need for that reply and for a record of a correction.</p>
 <h2>Advertising</h2><p>Which FL Beach uses Google AdSense account {ADSENSE_PUB}. The site includes the AdSense script and a google-adsense-account meta tag so Google can verify the property. We have not placed ad units on pages yet, so you should not see display ads today.</p>
 <h2>Google advertising cookies and your choices</h2><p>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a>. Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. For more information, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
 <p>When ad units go live, Google and its partners may use cookies or similar technology to serve and measure ads, including ads based on prior visits to this or other sites. You can opt out of personalized advertising at Google Ads Settings and at aboutads.info. Where the law requires it, we will ask for consent before advertising cookies are set. Our Consent Mode defaults keep ad storage denied until that consent step is added. Publisher details also appear in the site root ads.txt file.</p>
 <p>An advertiser does not choose beach facts. See the <a href="/ad-disclosure/">advertising disclosure</a>.</p>
-<h2>Cookies</h2><p>Which FL Beach itself sets no cookies. Google Analytics 4 may set cookies only after you accept. Cloudflare Web Analytics does not use cookies. When AdSense ad units are active and consent is granted, Google may set advertising cookies. The site works if your browser blocks cookies.</p>
+<h2>Cookies</h2><p>Which FL Beach itself sets no cookies. In the EEA, UK and Switzerland, Google Analytics 4 sets analytics cookies only after Accept, and before that it sends only cookieless pings. Elsewhere, analytics cookies are on by default until you Reject, use Cookie settings, or use the Google Analytics opt-out add-on. Cloudflare Web Analytics does not use cookies. When AdSense ad units are active and consent is granted, Google may set advertising cookies. The site works if your browser blocks cookies.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages, which may log IP addresses for security and operations.</p>
 <h2>Your rights</h2><p>You can ask us to access, correct or delete personal information we hold. Email <a href="mailto:{CONTACT}">{CONTACT}</a>. Residents of some states and countries may have additional rights, which we will honor.</p>
 <h2>Children</h2><p>The site is for a general audience and is not directed at children under 13. We do not knowingly collect personal information from children.</p>

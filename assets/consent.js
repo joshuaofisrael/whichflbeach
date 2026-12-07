@@ -7,10 +7,14 @@
   function save(value) {
     try { localStorage.setItem(KEY, value); } catch (e) {}
   }
+  function update(granted) {
+    if (typeof gtag !== "function") return;
+    gtag("consent", "update", {"analytics_storage": granted ? "granted" : "denied"});
+  }
   function apply(granted) {
     save(granted ? "granted" : "denied");
+    update(granted);
     if (banner) banner.hidden = true;
-    if (typeof window.setGA4Consent === "function") window.setGA4Consent(granted);
   }
   function show() {
     if (!banner) {
@@ -18,7 +22,7 @@
       banner.className = "consent";
       banner.setAttribute("role", "dialog");
       banner.setAttribute("aria-label", "Cookie settings");
-      banner.innerHTML = '<p>Google Analytics 4 stays off until you accept. Cloudflare Web Analytics does not use cookies. <a href="/privacy/">Privacy</a></p>'
+      banner.innerHTML = '<p>Google Analytics loads on every visit. Accept allows analytics cookies. Reject turns analytics storage off. Cloudflare Web Analytics does not use cookies. <a href="/privacy/">Privacy</a></p>'
         + '<p class="consent-actions"><button type="button" class="accept">Accept</button><button type="button" class="reject">Reject</button></p>';
       document.body.appendChild(banner);
       banner.querySelector(".accept").addEventListener("click", function () { apply(true); });
@@ -34,9 +38,5 @@
     });
   }
   var saved = read();
-  if (saved === "granted") {
-    if (typeof window.setGA4Consent === "function") window.setGA4Consent(true);
-  } else if (saved !== "denied") {
-    show();
-  }
+  if (saved !== "granted" && saved !== "denied") show();
 })();
