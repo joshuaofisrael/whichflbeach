@@ -2,7 +2,7 @@
 """Site QA. Usage: python3 _build/check.py [--launch]
 Root paths in both modes. noindex on every page unless --launch.
 404 stays noindex. CNAME is whichflbeach.com in both modes.
---launch also requires a non-empty GA4_ID, the Cloudflare beacon, and the GA4 loader.
+--launch also requires a non-empty GA4_ID, the Cloudflare beacon, and the GA4 tag in the head.
 """
 import glob, re, json, os, sys, html
 
@@ -78,15 +78,28 @@ for f in files:
     if LAUNCH:
         if "static.cloudflareinsights.com/beacon.min.js" not in h:
             print("nobeacon", rel); bad += 1
-        if "https://www.googletagmanager.com/gtag/js?id=" not in h or "window.loadGA4" not in h:
+        head = h.split("</head>", 1)[0]
+        ga_src = "https://www.googletagmanager.com/gtag/js?id=%s" % GA4
+        if GA4 is None or ga_src not in head:
             print("noga4", rel); bad += 1
-        if "gtag('consent', 'default'" not in h or "'analytics_storage': 'denied'" not in h:
+        if head.count("gtag('consent', 'default'") < 2:
             print("noconsent", rel); bad += 1
+        i_denied = head.find("'analytics_storage': 'denied'")
+        i_region = head.find("'region':")
+        i_granted = head.find("'analytics_storage': 'granted'")
+        i_update = head.find("gtag('consent', 'update'")
+        i_config = head.find("gtag('config'")
+        if not (0 <= i_denied < i_region < i_granted < i_update < i_config):
+            print("consentorder", rel); bad += 1
+        if "wfb_consent" not in head or "'wait_for_update': 500" not in head:
+            print("nostored", rel); bad += 1
+        if "window.loadGA4" in h or "ga-disable-" in h or 'type="text/plain"' in h:
+            print("oldgate", rel); bad += 1
         if 'src="/assets/consent.js' not in h:
             print("noconsentjs", rel); bad += 1
         if 'id="cookie-settings"' not in h or ">Cookie settings<" not in h:
             print("nocookie", rel); bad += 1
-        if GA4 is None or ("window.GA4_ID = %s;" % json.dumps(GA4)) not in h:
+        if GA4 is None or ("window.GA4_ID = %s;" % json.dumps(GA4)) not in head:
             print("ga4-id-page", rel); bad += 1
         if "noindex" in h and rel != "404.html" and not _thin_rel(rel):
             print("noindex", rel); bad += 1
@@ -183,6 +196,10 @@ if "https://whichflbeach.com/" not in llms or "## Beaches" not in llms:
 priv = open(os.path.join(ROOT, "privacy", "index.html"), encoding="utf-8").read()
 if "Google Analytics 4" not in priv or "Cloudflare Web Analytics" not in priv:
     print("privacy-analytics"); bad += 1
+if "loads on every visit" not in priv or "cookieless pings" not in priv:
+    print("privacy-consent"); bad += 1
+if "only after you accept" in priv.lower() or "tag is not loaded" in priv.lower() or "not loaded unless" in priv.lower():
+    print("privacy-stale"); bad += 1
 if LAUNCH:
     if GA4 is None or not str(GA4).strip():
         print("ga4-id-empty"); bad += 1
