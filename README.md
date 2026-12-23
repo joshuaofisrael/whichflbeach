@@ -15,6 +15,6 @@ python3 _build/legal_gate.py check
 
 `--launch` is the single flag that removes `noindex`. Leave it off until the domain resolves. Set `GA4_ID` in `_build/build.py` before the launch check. Exact commands: [LAUNCH-NOTES.md](LAUNCH-NOTES.md).
 
-Facts come from county and city park pages, Florida State Parks, FWC, and the Florida Department of Health. The build does not invent a fee, an hour, or a fill time the source page did not state, and it does not post current water conditions.
+Facts come from county and city park pages, Florida State Parks, FWC, and the Florida Department of Health. The build does not invent a fee, an hour, or a fill time the source page did not state. The Sarasota pilot on `/today/` and on Sarasota beach pages fetches NOAA tides, NWS alerts, and FWC samples in the browser, with a fallback to the official links when a source fails.
 
 Contact: joshuaofisrael@gmail.com

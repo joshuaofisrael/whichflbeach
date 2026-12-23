@@ -1,8 +1,9 @@
 # Which FL Beach
 
-> Which FL Beach (whichflbeach.com) helps a reader pick a Florida beach. Each beach page covers parking, shelling, red tide links, beach wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts are cited to county or city parks, Florida State Parks, FWC, and the Florida Department of Health. Verified 16 Nov 2026. The site does not state current red tide or bacteria conditions.
+> Which FL Beach (whichflbeach.com) helps a reader pick a Florida beach. Each beach page covers parking, shelling, red tide links, beach wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts are cited to county or city parks, Florida State Parks, FWC, and the Florida Department of Health. Verified 16 Nov 2026. Sarasota pages load NOAA tides, NWS alerts, and FWC samples. Bacteria results stay on the health department map.
 
 ## Guides
+- [Sarasota tides and conditions today](https://whichflbeach.com/today/)
 - [How to pick a Florida beach](https://whichflbeach.com/guides/how-to-pick-a-florida-beach/)
 - [Free parking](https://whichflbeach.com/guides/free-parking/)
 - [Red tide history and where to check](https://whichflbeach.com/guides/red-tide/)

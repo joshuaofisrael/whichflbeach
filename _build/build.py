@@ -61,7 +61,9 @@ def clip(d, n=155):
     return (c[:j] if j > 80 else c).rstrip(",;:") + "."
 
 LOGO = '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0b3954"/><circle cx="44" cy="18" r="8" fill="#f0b429"/><path d="M8 40c6-8 12-8 18 0s12 8 18 0 12-8 18 0v16H8z" fill="#0c7c86"/><path d="M8 48c6-6 12-6 18 0s12 6 18 0 12-6 18 0v8H8z" fill="#8fd0c8"/></svg>'
-NAV = [("/", "Home"), ("/beaches/", "Beaches"), ("/regions/", "Regions"), ("/guides/best-shelling/", "Shelling"), ("/guides/how-to-pick-a-florida-beach/", "How to pick")]
+NAV = [("/", "Home"), ("/beaches/", "Beaches"), ("/today/", "Today"), ("/regions/", "Regions"), ("/guides/best-shelling/", "Shelling"), ("/guides/how-to-pick-a-florida-beach/", "How to pick")]
+PILOT_DATE = "2026-12-23"
+PILOT_DATE_H = "23 Dec 2026"
 
 def analytics_tags():
     # Preview stays free of the beacon and of Google. Launch adds both.
@@ -147,10 +149,10 @@ HUB_DATES = {
     "/regions/gulf/": (None, "2026-11-21"),
     "/regions/atlantic/": (None, "2026-11-20"),
     "/counties/pinellas/": (None, "2026-11-19"),
-    "/counties/sarasota/": (None, "2026-11-21"),
+    "/counties/sarasota/": (None, "2026-12-23"),
     "/counties/pasco/": (None, "2026-11-21"),
     "/counties/st-johns/": (None, "2026-11-20"),
-    "/about/": (None, "2026-11-19"),
+    "/about/": (None, "2026-12-23"),
     "/guides/free-parking/": ("2026-11-21", "2026-11-21"),
     "/guides/best-for-dogs/": (None, "2026-11-19"),
     "/guides/best-for-snorkeling/": ("2026-11-19", "2026-11-19"),
@@ -158,11 +160,14 @@ HUB_DATES = {
     "/guides/best-for-kids/": (None, "2026-11-20"),
     "/guides/best-for-sunsets/": (None, "2026-11-20"),
     "/guides/best-shelling/": (None, "2026-11-21"),
-    "/guides/how-to-pick-a-florida-beach/": (None, "2026-11-21"),
-    "/guides/red-tide/": (None, "2026-11-20"),
+    "/guides/how-to-pick-a-florida-beach/": (None, "2026-12-23"),
+    "/guides/red-tide/": (None, "2026-12-23"),
     "/guides/beach-flag-colors/": ("2026-11-20", "2026-11-20"),
-    "/": (None, "2026-11-20"),
-    "/privacy/": (None, "2026-11-19"),
+    "/": (None, "2026-12-23"),
+    "/today/": ("2026-12-23", "2026-12-23"),
+    "/methodology/": (None, "2026-12-23"),
+    "/disclaimer/": (None, "2026-12-23"),
+    "/privacy/": (None, "2026-12-23"),
     "/ad-disclosure/": (None, "2026-11-19"),
     "/image-policy/": (None, "2026-11-19"),
     "/regions/keys/": (None, "2026-11-19"),
@@ -236,14 +241,14 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, noindex=False, legal
 <meta name="robots" content="{robots}">
 {adsense}
 <meta property="og:type" content="{E(og_type)}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="en_US"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{url('/og.png')}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{url('/og.png')}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=3">{ldh}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=4">{ldh}
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="/">{LOGO}<span>{BRAND}</span></a><nav class="main" aria-label="Main">{nav}</nav></div></header>
 <main id="main" class="wrap">{bc}{body}</main>
-<footer class="site"><div class="wrap"><p class="fbrand"><strong>{BRAND}</strong> helps you pick a Florida beach from facts published by county and city parks, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, and the Florida Department of Health. We do not post live water conditions. Read the managing agency page before you go.</p>
+<footer class="site"><div class="wrap"><p class="fbrand"><strong>{BRAND}</strong> helps you pick a Florida beach from facts published by county and city parks, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, and the Florida Department of Health. Sarasota pages show sourced tides, NWS alerts, and FWC samples. Official warnings control. Read the managing agency page before you go.</p>
 <p class="flinks"><a href="/about/">About</a> | <a href="/contact/">Contact</a> | <a href="/privacy/">Privacy</a> | <a href="/terms/">Terms of use</a> | <a href="/disclaimer/">Disclaimer</a> | <a href="/copyright/">Copyright and DMCA</a> | <a href="/ad-disclosure/">Advertising disclosure</a> | <a href="/image-policy/">Image policy</a> | <a href="/methodology/">Sources and methods</a>{cookie}</p>
 {legal_line}</div></footer>
-<script src="/assets/site.js?v=1" defer></script>{tags}
+<script src="/assets/site.js?v=1" defer></script><script src="/assets/today.js?v=1" defer></script>{tags}
 </body></html>'''
 
 def link(pair):
@@ -388,7 +393,36 @@ def red_blurb(b):
              "atlantic": "This beach is on the Atlantic. FWC says some Gulf blooms have been carried by the Gulf Stream into the Atlantic, as far as Delaware, so an east coast beach is not automatically clear.",
              "both": "This shore sits between the Gulf and the Atlantic. FWC reports the two coasts separately, so match the sample to this county rather than to a statewide headline.",
              "bay": "This is a bay or Intracoastal shore. FWC says Florida red tide can enter bays and estuaries, and that Karenia brevis does not persist in freshwater."}[b["water"]]
-    return ("<h2>Red tide and water quality</h2><p>%s We do not post this week's conditions. FWC updates a daily sample map and a status report, and it points readers to the Mote beach conditions reports. The Florida Department of Health posts bacteria results and advisories on its Healthy Beaches map. Read those before you swim, and read the longer background on our <a href=\"/guides/red-tide/\">red tide guide</a>.</p>" % E(coast))
+    extra = ""
+    if b.get("county") == "sarasota":
+        extra = " The Sarasota conditions module on this page loads the nearest FWC sample when that feed is available. It does not replace the agency pages."
+    else:
+        extra = " Live Sarasota tides, alerts, and FWC samples are on <a href=\"/today/\">today's Sarasota conditions</a>. Other counties still use the agency links only."
+    return ("<h2>Red tide and water quality</h2><p>%s FWC updates a daily sample map and a status report, and it points readers to the Mote beach conditions reports. The Florida Department of Health posts bacteria results and advisories on its Healthy Beaches map. Read those before you swim, and read the longer background on our <a href=\"/guides/red-tide/\">red tide guide</a>.%s</p>" % (E(coast), extra))
+
+
+def conditions_module(b):
+    if b.get("county") != "sarasota":
+        return ""
+    return (
+        '<section class="conditions" id="conditions" data-beach="%s" aria-labelledby="cond-h">'
+        '<h2 id="cond-h">Conditions today</h2>'
+        '<p class="cond-warn"><strong>Official warnings stay in charge.</strong> This module shows NOAA tide predictions, NWS alerts, and the nearest FWC red tide sample. It does not score swimming safety, and a missing or stale source is marked as such.</p>'
+        '<p id="cond-status" role="status">Loading tides, alerts, and FWC samples.</p>'
+        '<p class="btnrow"><button class="btn alt" type="button" id="cond-fav">Save as favorite beach</button> '
+        '<a class="btn alt" href="/today/?beach=%s">Open the trip card</a></p>'
+        '<h3>NWS alerts</h3><div id="cond-alerts"><p>Alerts load from the National Weather Service. If they do not load, use <a href="https://www.weather.gov/" rel="nofollow noopener">weather.gov</a>.</p></div>'
+        '<h3>Forecast tides</h3><div id="cond-tides"><p>Tide times load from NOAA for the nearest station in the Sarasota pilot list.</p></div>'
+        '<h3>FWC red tide sample</h3><div id="cond-redtide"><p>The nearest sample loads from the FWC eight-day map. If it does not load, use the <a href="https://myfwc.com/research/redtide/statewide/" rel="nofollow noopener">FWC status page</a>.</p></div>'
+        '<h3>Health and management links</h3><ul>'
+        '<li><a href="https://sarasota.floridahealth.gov/" rel="nofollow noopener">Florida Department of Health in Sarasota County</a></li>'
+        '<li><a href="https://www.floridahealthybeaches.com/county/sarasota" rel="nofollow noopener">Florida Healthy Beaches: Sarasota County</a></li>'
+        '<li><a href="https://visitbeaches.org/" rel="nofollow noopener">Mote Beach Conditions Reporting System</a></li>'
+        '<li><a href="https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches" rel="nofollow noopener">Sarasota County Parks: beaches</a></li>'
+        '<li><a href="https://www.scgov.net/government/emergency-services/lifeguard-operations" rel="nofollow noopener">Sarasota County lifeguard operations and flags</a></li>'
+        '<li><a href="/today/?beach=%s">Sarasota conditions for this beach</a></li>'
+        '</ul></section>'
+    ) % (E(b["slug"]), E(b["slug"]), E(b["slug"]))
 
 def related(b):
     bits = ['<a href="/beaches/">All beaches</a>',
@@ -410,6 +444,8 @@ def related(b):
     if b.get("snorkel") == "yes":
         bits.append('<a href="/guides/best-for-snorkeling/">Shore snorkeling beaches</a>')
     bits.append('<a href="/guides/how-to-pick-a-florida-beach/">How to pick a Florida beach</a>')
+    if b.get("county") == "sarasota":
+        bits.append('<a href="/today/?beach=%s">Conditions today</a>' % b["slug"])
     return "<p>" + " · ".join(bits) + "</p>"
 
 def beach_faqs(b):
@@ -435,6 +471,8 @@ def beach_page(b):
     # "verified" is the recheck date for the byline and does not replace datePublished.
     pub = b.get("published", PUBLISHED)
     mod = b.get("modified", pub)
+    if b.get("county") == "sarasota":
+        mod = PILOT_DATE
     if b.get("verified"):
         verified_h = human_date(b["verified"])
     elif b.get("published"):
@@ -454,6 +492,7 @@ def beach_page(b):
 {fact_table(b)}
 <p class="note">Fees and hours change. If a dollar amount or a clock time is not in the table, the page we checked did not state it. Confirm on the linked agency page before you go.</p>{mid_html}
 {red_blurb(b)}
+{conditions_module(b)}
 <h2>Who it suits</h2>
 <p>{E(b["who"])}</p>
 <p>Our read follows the facts above. It is a planning note, not a rule of the park.</p>{compare_html}{end_html}
@@ -601,6 +640,7 @@ def county_pages():
 <p>The <a href="https://sarasotacountyfl.qscend.com/311/knowledgebase/article/1010" rel="nofollow noopener">hours page</a>, which that site dates 25 Feb 2025 and which we opened 21 Nov 2026, says the main <a href="/beaches/siesta-beach/">Siesta Beach</a> lot is free and open year round from 6 a.m. to 10 p.m., with room for a recreational vehicle. It names accesses 3, 3B, 10, 11, and 13 as open 24 hours with no parking. It also says there is no overnight parking in county beach lots, and that lot hours are 6 a.m. to 10 p.m. unless a sign says otherwise. The Siesta destination page, opened the same day, says there are over 950 free spaces. That is the largest count the county prints in this set. The same two county pages disagree on the access mat (504 feet on the directory, 454 feet on the destination page) and on the lifeguard clock (4:45 p.m. on the directory, 5 p.m. on the destination page). The free lot is the part they agree on.</p>
 <p><a href="/beaches/caspersen-beach/">Caspersen</a> is not a free lot. The facility page checked 20 Nov 2026 said the Harbor Drive vehicle lot was closed after the 2024 storm washout, with entry on foot or by bicycle from <a href="/beaches/south-brohard/">South Brohard</a>. We did not reopen that facility page on 21 Nov. The directory listing does not repeat the closure in its title.</p>
 <p>These county pages do not describe meters. The paid pattern in this guide is Pinellas County and the state parks, written out on the <a href="/guides/free-parking/">free parking guide</a>.</p>
+<p>Tide times, NWS alerts, and the nearest FWC red tide sample for these beaches are on <a href="/today/">today's Sarasota conditions</a>. That page is a Sarasota pilot. It does not score swimming safety.</p>
 ''' + next_reads([
                 ("/guides/free-parking/", "Which beaches have free parking", "Sarasota's free lots, the state park prices, and the islands with no car lot."),
                 ("/beaches/siesta-beach/", "Siesta Beach", "Over 950 free spaces, and the two county pages that disagree on the mat."),
@@ -791,7 +831,7 @@ def guides():
 <h2>1. Parking and arrival</h2><p>Read whether the lot is free, metered, or covered by a park entrance fee, and whether the agency says the lot fills. If the page does not give a clock time, we do not invent one. Have a second beach in the same county. The <a href="/guides/free-parking/">free parking guide</a> names the pages that say free, the pages that print a fee, and the beaches with no car lot.</p>
 <h2>2. Dogs, kids, and step free access</h2><p>Dog rules change at the county line. A beach wheelchair or an access mat is listed only when the park page says so. Lifeguard coverage is listed only when the page says who is on duty, and for which hours.</p>
 <h2>3. Shells</h2><p>Empty shells and live animals are different things. Read the <a href="/guides/best-shelling/">shelling guide</a> and the FWC page before you pocket anything.</p>
-<h2>4. The day you go</h2><p>Red tide and bacteria are not facts we freeze on a page. Use the <a href="/guides/red-tide/">red tide guide</a> and the health department map that morning. Beach warning flags are a different sign. The <a href="/guides/beach-flag-colors/">flag color guide</a> explains the state system and does not post today's color.</p>
+<h2>4. The day you go</h2><p>For Sarasota beaches, open <a href="/today/">today's conditions</a> for NOAA tides, NWS alerts, and the nearest FWC sample. Other counties still use the <a href="/guides/red-tide/">red tide guide</a> and the health department map that morning. Beach warning flags are a different sign. The <a href="/guides/beach-flag-colors/">flag color guide</a> explains the state system and does not post today's color.</p>
 <h2>Start here</h2><ul class="cols"><li><a href="/">Homepage picker</a></li><li><a href="/regions/gulf/">Gulf Coast</a></li><li><a href="/regions/atlantic/">Atlantic Coast</a></li><li><a href="/regions/panhandle/">Panhandle</a></li><li><a href="/regions/keys/">Florida Keys</a></li><li><a href="/counties/sarasota/">Sarasota County</a></li></ul>''' + pack_reads(
               [
                   ("/beaches/siesta-beach/", "Siesta Beach", "A large free lot, a published lifeguard window, and no pet dogs."),
@@ -807,7 +847,7 @@ def guides():
               '<p>Same coast, different day. <a href="/beaches/siesta-beach/">Siesta Beach</a> if you need the free lot and a published guard window. <a href="/beaches/fort-de-soto/">Fort De Soto</a> if the dog is the constraint. <a href="/beaches/anastasia/">Anastasia</a> if you want the Atlantic state park with a summer lifeguard window and a stated day use fee.</p>',
           ),
           [("What is the best Florida beach?", "There is no single best beach. The useful question is which published constraint matters: a guarded swim, a dog, a beach wheelchair, shells, or a lot that the agency says fills."),
-           ("Do you post today's red tide?", "No. FWC posts the current status and a daily sample map. We link those pages and explain how to read them.")],
+           ("Do you post today's red tide?", "Sarasota pages load the nearest FWC sample when that feed is available. Other counties still send you to the FWC status page and daily sample map.")],
           [FWC_FAQ, FDOH, FWC_SHELLS],
           verified_h=PARK_H)
 
@@ -815,7 +855,7 @@ def guides():
 
     guide("/guides/red-tide/", "Red Tide: History and Where to Check | %s" % BRAND, "Red tide history and where to check today",
           "Florida red tide background from FWC, plus the live status map, beach conditions reports, and the health department bacteria map.",
-          '''<div class="answer"><p><strong>Check today, do not trust a saved page.</strong> Open the FWC current status page and the daily sample map. Then open the Florida Department of Health Healthy Beaches map for bacteria. This guide explains the background. It does not state this week's cell counts.</p></div>
+          '''<div class="answer"><p><strong>Check today, do not trust a saved page.</strong> Open the FWC current status page and the daily sample map. Then open the Florida Department of Health Healthy Beaches map for bacteria. Sarasota beaches also load the nearest FWC sample on <a href="/today/">today's conditions</a>. This guide explains the background. It does not freeze a statewide cell count.</p></div>
 <h2>What FWC says it is</h2><p>FWC describes red tide as a higher than normal concentration of a microscopic alga. In Florida, the species behind most red tides is Karenia brevis. At high concentrations the water can turn red or brown, and it can also stay its normal color.</p>
 <h2>It is not new, and it is not only one coast</h2><p>FWC says red tides were documented along Florida's Gulf coast in the 1840s, and that fish kills near Tampa Bay appear in the records of Spanish explorers. Blooms most often form in late summer and early fall and can persist through winter into spring. A bloom can last a few weeks or longer than a year, and it can fade and return. FWC says Karenia brevis is found almost exclusively in the Gulf, from Mexico to Florida, and that some blooms have been carried by the Gulf Stream into the Atlantic as far as Delaware. The organism can show up in bays and estuaries. It does not persist in freshwater.</p>
 <h2>What it can do</h2><p>FWC says Karenia brevis produces brevetoxins that can kill fish, and that wave action can put toxins in the air and irritate breathing. People with asthma or other chronic respiratory disease can become seriously ill. FWC says not to swim in or around red tide because it can irritate skin and eyes. That is the agency's warning, not a diagnosis. For a suspected exposure, FWC points people to a doctor or Florida Poison Information. Shellfish from a restaurant or market are monitored. Recreational clams, oysters and mussels from a closed area are not a safe harvest. Cooking does not remove the toxin. Pets can be affected. FWC says not to let them eat dead fish or foam, and to rinse them if they swim in a bloom.</p>
@@ -840,7 +880,7 @@ def guides():
               '<p>Do not compare beaches by a saved cell count. Open <a href="https://myfwc.com/research/redtide/statewide/" rel="nofollow noopener">FWC current status</a> and the <a href="https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/water-quality/beach-water-quality/" rel="nofollow noopener">health department map</a>, then the beach page for parking and lifeguards. <a href="/beaches/anastasia/">Anastasia</a> and <a href="/beaches/siesta-beach/">Siesta Beach</a> are the two coasts in that pair.</p>',
               "Check the agency, then a beach",
           ),
-          [("Is the red tide bad at my beach today?", "We do not answer that on this site. Open the FWC status page and the daily sample map, then the health department map."),
+          [("Is the red tide bad at my beach today?", "Open the FWC status page and the daily sample map, then the health department map. Sarasota pages also show the nearest FWC sample category with its date. That is not a swimming score."),
            ("When does red tide usually happen?", "FWC says blooms most often form in late summer and early fall and can last into spring. They also occur outside that window."),
            ("Does red tide reach the Atlantic side?", "FWC says some blooms have been carried by the Gulf Stream into the Atlantic, as far as Delaware.")],
           [FWC_FAQ, FWC_STATUS, FWC_MAP, FWC_TOOLS, MOTE, FDOH, FDOH_MAP])
@@ -1106,18 +1146,77 @@ def guides():
           ],
           verified_h=RUN_H, published=RUN, modified=RUN)
 
+def today_page():
+    faqs = [
+        ("Where does Siesta Key low tide today come from?", "From NOAA tide predictions for the nearest station in the Sarasota pilot list. The page names the station and the distance. Predictions are not a water-level measurement."),
+        ("Do you score whether it is safe to swim?", "No. NWS alerts, FWC samples, health department links, and posted flags stay in charge. This page does not publish a swimming safety score."),
+        ("What if a source is missing or stale?", "The module says the data is missing or stale and keeps the official link. It does not fill a gap with a guess."),
+    ]
+    body = '''<article class="prose wide"><h1>Sarasota tides and beach conditions today</h1>
+<p class="byline">By Which FL Beach · Pilot started 23 Dec 2026</p>
+<div class="answer"><p><strong>Siesta Key low tide today, and the rest of the Sarasota shore.</strong> Pick a beach. The page loads NOAA high and low tides for the nearest station, NWS alerts, and the nearest FWC red tide sample. Each source is timestamped. Missing or stale data is labeled. Official warnings stay in charge.</p></div>
+<section class="conditions" id="conditions" data-page="today" aria-labelledby="cond-h">
+<h2 id="cond-h">Today's readings</h2>
+<p class="cond-warn"><strong>No swimming safety score.</strong> A calm tide table is not a clearance to enter the water. Read NWS alerts, FWC and health department pages, and the flags at the beach.</p>
+<div class="cond-controls">
+<label>Beach<select id="cond-beach"></select></label>
+<label>Date<input id="cond-date" type="date"></label>
+</div>
+<p class="btnrow"><button class="btn" type="button" id="cond-fav">Save as favorite beach</button> <button class="btn alt" type="button" id="cond-share">Share this trip card</button> <button class="btn alt" type="button" id="cond-copy">Copy trip link</button></p>
+<p id="cond-status" role="status">Loading tides, alerts, and FWC samples.</p>
+<h3>NWS alerts</h3>
+<div id="cond-alerts"><p>Alerts load from the National Weather Service for the beach point and a nearby Gulf point. If they do not load, open <a href="https://www.weather.gov/" rel="nofollow noopener">weather.gov</a>.</p></div>
+<h3>Forecast tides</h3>
+<div id="cond-tides"><p>Tide times load from NOAA. Morning low tide is called out when the station lists one, which is the usual question behind shelling this morning.</p></div>
+<h3>FWC red tide sample</h3>
+<div id="cond-redtide"><p>The nearest sample loads from the FWC eight-day Karenia map. If it does not load, use the <a href="https://gis.myfwc.com/redtidecurrentstatus/" rel="nofollow noopener">FWC daily sample map</a>.</p></div>
+<div class="trip-card" id="trip-card"><h2>Trip card</h2><p>The dated card fills in after the sources load. The share link keeps the beach and the date.</p></div>
+</section>
+<h2>Health and management links</h2>
+<ul>
+<li><a href="https://tidesandcurrents.noaa.gov/" rel="nofollow noopener">NOAA Tides and Currents</a></li>
+<li><a href="https://www.weather.gov/" rel="nofollow noopener">National Weather Service</a></li>
+<li><a href="https://myfwc.com/research/redtide/statewide/" rel="nofollow noopener">FWC red tide current status</a></li>
+<li><a href="https://gis.myfwc.com/redtidecurrentstatus/" rel="nofollow noopener">FWC red tide daily sample map</a></li>
+<li><a href="https://sarasota.floridahealth.gov/" rel="nofollow noopener">Florida Department of Health in Sarasota County</a></li>
+<li><a href="https://www.floridahealthybeaches.com/county/sarasota" rel="nofollow noopener">Florida Healthy Beaches: Sarasota County</a></li>
+<li><a href="https://fdoh.maps.arcgis.com/apps/instant/nearby/index.html?appid=7106a20597de4bff98cc5ebc7f932047" rel="nofollow noopener">Florida Department of Health Healthy Beaches map</a></li>
+<li><a href="https://visitbeaches.org/" rel="nofollow noopener">Mote Beach Conditions Reporting System</a></li>
+<li><a href="https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches" rel="nofollow noopener">Sarasota County Parks: beaches</a></li>
+<li><a href="https://www.scgov.net/government/emergency-services/lifeguard-operations" rel="nofollow noopener">Sarasota County lifeguard operations and flags</a></li>
+</ul>
+<p>This is a Sarasota pilot. Other counties still use the agency links on each beach page. Parking, dogs, and lifeguards stay on the <a href="/counties/sarasota/">Sarasota County</a> pages. Shell rules stay on the <a href="/guides/best-shelling/">shelling guide</a>.</p>
+''' + faq_html(faqs) + '''
+<section class="sources" aria-labelledby="src-h"><h2 id="src-h">Sources</h2>
+<ul>
+<li><a href="https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=tidepredictions" rel="nofollow noopener">NOAA tide prediction stations</a></li>
+<li><a href="https://api.weather.gov/" rel="nofollow noopener">NWS API</a></li>
+<li><a href="https://gis.myfwc.com/mapping/rest/services/Projects_FWC/HAB_forDEP_Dashboard/MapServer/0" rel="nofollow noopener">FWC Karenia sample layer, last eight days</a></li>
+</ul>
+<p class="note">Station list checked 23 Dec 2026. Live readings are fetched in the browser. Which FL Beach is not affiliated with NOAA, NWS, FWC, or the health department.</p>
+</section>
+<p><a href="/beaches/siesta-beach/">Siesta Beach</a> · <a href="/counties/sarasota/">Sarasota County beaches</a> · <a href="/guides/red-tide/">Red tide guide</a> · <a href="/guides/best-shelling/">Shelling</a></p>
+</article>'''
+    path = "/today/"
+    title = "Sarasota Tides and Conditions Today | %s" % BRAND
+    desc = "Siesta Key and Sarasota low tide times, NWS alerts, and FWC red tide samples, with source times and official links."
+    pub, mod = hub_dates(path)
+    write(path, page(path, title, desc, body,
+                     [article_ld("Sarasota tides and beach conditions today", path, published=pub, modified=mod), faq_ld(faqs)],
+                     [("/", "Home"), (path, "Today")], og_type="article", lastmod=mod))
+
 def home():
     regions = "".join('<li class="card"><h3><a href="/regions/%s/">%s</a></h3><p>%s</p></li>' % (k, E(R["name"]), E(R["blurb"])) for k, R in REGIONS.items())
     counties = "".join('<li><a href="/counties/%s/">%s</a></li>' % (k, E(n)) for k, n in sorted(COUNTIES.items(), key=lambda kv: kv[1]) if any(b["county"] == k for b in BEACHES))
     sarasota = "".join('<li><a href="%s">%s</a></li>' % (bpath(b), E(b["name"])) for b in BEACHES if b["county"] == "sarasota")
     faqs = [
         ("Which Florida beach should I pick?", "There is no single best beach. Use the picker for the constraint that would ruin the day: region, dogs, lifeguards, a wheelchair or mat, shelling, or a kids playground or guarded swim. Then open the beach page and the agency link."),
-        ("Do you post today's red tide or bacteria results?", "No. FWC posts the current status and a daily sample map. The Florida Department of Health posts bacteria results. This site links those pages and does not freeze a cell count."),
+        ("Do you post today's red tide or bacteria results?", "Sarasota pages load NOAA tides, NWS alerts, and the nearest FWC sample, with source times. Bacteria results stay on the health department map. Other counties still use the agency links only."),
         ("Where do the parking, dog, and access facts come from?", "From the county or city park page, or the Florida State Parks page, linked on each beach. If a fee, an hour, or a fill time is not on that page, it is not on ours."),
     ]
     body = f'''<section class="hero"><h1>Which Florida beach should you go to?</h1>
-<p class="answer">A per beach guide for people who need the practical answer: parking, shelling, red tide, wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts come from the county or state park page. Live conditions stay on FWC and the Florida Department of Health.</p>
-<p class="btnrow"><a class="btn" href="#picker">Pick a beach</a> <a class="btn alt" href="/guides/how-to-pick-a-florida-beach/">How to pick</a></p></section>
+<p class="answer">A per beach guide for people who need the practical answer: parking, shelling, red tide, wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts come from the county or state park page. Sarasota tides, NWS alerts, and FWC samples are on the <a href="/today/">today page</a>.</p>
+<p class="btnrow"><a class="btn" href="#picker">Pick a beach</a> <a class="btn alt" href="/today/">Sarasota today</a> <a class="btn alt" href="/guides/how-to-pick-a-florida-beach/">How to pick</a></p></section>
 <form class="picker" id="picker" action="/beaches/">
 <h2>Beach picker</h2>
 <p>Choose what would ruin the day. The list uses the same facts as the beach pages.</p>
@@ -1135,6 +1234,7 @@ def home():
 </form>
 <h2>Regions</h2><ul class="cards">{regions}</ul>
 <h2>Guides</h2><ul class="cols">
+<li><a href="/today/">Sarasota tides and conditions today</a></li>
 <li><a href="/guides/how-to-pick-a-florida-beach/">How to pick a Florida beach</a></li>
 <li><a href="/guides/free-parking/">Free parking</a></li>
 <li><a href="/guides/red-tide/">Red tide history and where to check</a></li>
@@ -1147,7 +1247,7 @@ def home():
 <li><a href="/guides/beach-flag-colors/">Beach flag colors</a></li>
 </ul>
 <h2>Counties</h2><ul class="cols">{counties}</ul>
-<h2>Siesta Key and Sarasota</h2><p>Sarasota County is covered beach by beach, including Siesta Key accesses that differ on dogs, parking, and lifeguards.</p><ul class="cols">{sarasota}</ul>
+<h2>Siesta Key and Sarasota</h2><p>Sarasota County is covered beach by beach, including Siesta Key accesses that differ on dogs, parking, and lifeguards. For Siesta Key low tide today and morning shelling times, use <a href="/today/?beach=siesta-beach">today's Sarasota conditions</a>.</p><ul class="cols">{sarasota}</ul>
 <h2>How the facts are chosen</h2><p>We cite the managing agency and leave out fees, hours, and fill times the page does not state. <a href="/methodology/">Sources and methods</a>.</p>
 {faq_html(faqs)}'''
     pub, mod = hub_dates("/")
@@ -1163,17 +1263,17 @@ def simple(path, title, desc, h1, inner, crumb=None, noindex=False, legal=False)
 
 def about_legal():
     simple("/about/", "About %s" % BRAND, "What Which FL Beach is and how the beach guides are checked.", "About Which FL Beach", f'''
-{byline()}
+{byline(PILOT_DATE_H)}
 <p>Which FL Beach is an independent guide to choosing a Florida beach. The question on every page is practical: parking, shells, red tide, step free access, dogs, lifeguards, restrooms, and who the beach suits.</p>
 <h2>What we cover</h2><p>{len(BEACHES)} beaches on the Gulf Coast, the Atlantic coast, the Panhandle and the Keys, with extra depth on Siesta Key and Sarasota County. We add a beach when we can cite a county, city, or Florida State Parks page.</p>
-<h2>How we work</h2><p>We read the managing agency page, write the summary ourselves, and link it. If a fee, an hour, or a fill time is not on that page, it is not on ours. Live red tide and bacteria results stay on FWC and the Florida Department of Health. See <a href="/methodology/">sources and methods</a>.</p>
+<h2>How we work</h2><p>We read the managing agency page, write the summary ourselves, and link it. If a fee, an hour, or a fill time is not on that page, it is not on ours. Sarasota pages load NOAA tides, NWS alerts, and FWC samples, and they keep the official links. Bacteria results stay on the health department map. See <a href="/methodology/">sources and methods</a>.</p>
 <h2>Independence</h2><p>Which FL Beach is not a park agency and is not paid by one. Place names are used only to identify the beaches.</p>
 <p>See a stale fact after a park changes its page? <a href="/contact/">Write to us</a>.</p>''')
     simple("/methodology/", "Sources and Methods | %s" % BRAND, "Where Which FL Beach facts come from, and what we leave out when a park page is silent.", "Sources and methods", f'''
-{byline()}
+{byline(PILOT_DATE_H)}
 <h2>Managing agencies</h2><p>Beach facts come from the county or city parks page, or from the Florida State Parks experiences and amenities page for that park. The link is on the beach page. We checked those pages on {PUBLISHED_H}.</p>
 <h2>What we copy into the table</h2><p>Parking, including a price only when the page states one. Whether the agency says the lot fills. Shelling only when the page mentions shells or beachcombing. Dog rules in the words the page supports. Lifeguards only when the page says they are on duty or that they are not provided. Restrooms, beach wheelchairs and access mats the same way. If the page is silent, the table says so.</p>
-<h2>What we never freeze</h2><p>Current red tide cell counts, current bacteria advisories, and temporary closures. FWC and the Florida Department of Health publish those. Our <a href="/guides/red-tide/">red tide guide</a> explains the history and the links.</p>
+<h2>What we never freeze</h2><p>Bacteria advisories and temporary closures stay on the agency pages. For the Sarasota pilot, <a href="/today/">today's conditions</a> fetches NOAA tide predictions, NWS alerts, and the nearest FWC sample in the browser, with the source time. A failed fetch is shown as missing. We do not publish a swimming safety score. Our <a href="/guides/red-tide/">red tide guide</a> explains the history and the links.</p>
 <h2>Shells and health</h2><p>Shell rules follow the FWC recreational sea shell page. Health warnings about red tide are attributed to FWC or the health department. They are not medical advice from this site.</p>
 <h2>Our read of who a beach suits</h2><p>The "who it suits" line is our planning note from the published facts. It is labeled that way. It is not a rule of the park.</p>
 <h2>Corrections</h2><p><a href="/contact/">Email us</a> with the page address and the agency link that shows the change. We update the verified date when we recheck.</p>''', "Sources and methods")
@@ -1201,7 +1301,7 @@ def about_legal():
 <h2>Indemnity</h2><p>You agree to indemnify Joshua Israel Ventures LLC against claims arising from your misuse of the site or your breach of these terms.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the State of Florida, without regard to conflict of law rules. Disputes will be resolved in the state or federal courts located in Florida, and you consent to their jurisdiction.</p>
 <h2>Changes</h2><p>We may update these terms. The date above is the latest version. Questions: <a href="/contact/">contact us</a>.</p>'''),
-    "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY_H}. This policy explains how Which FL Beach (whichflbeach.com), a trade name of Joshua Israel Ventures LLC, a Florida limited liability company, handles information.</p>
+    "/privacy/": ("Privacy Policy", f'''<p>Last updated {PILOT_DATE_H}. This policy explains how Which FL Beach (whichflbeach.com), a trade name of Joshua Israel Ventures LLC, a Florida limited liability company, handles information.</p>
 <h2>Analytics</h2><p>The public site uses Cloudflare Web Analytics and Google Analytics 4.</p>
 <p>Cloudflare Web Analytics counts visits. It does not use cookies and does not track you across sites. The launch build includes that beacon on every page. The preview build does not include it.</p>
 <p>Google Analytics 4 measures page visits for this site. The launch build loads the Google tag (gtag) only after you accept the cookie banner. Until then, Google Consent Mode v2 defaults are denied for ad storage, ad user data, ad personalization, and analytics storage. If you accept, analytics storage is set to granted and the tag loads for our GA4 property. Ad storage stays denied until advertising consent is collected. If you reject, the tag is not loaded. Use the Cookie settings link in the footer to change your choice. That choice is stored in local storage in your browser. The preview build does not include Google Analytics 4.</p>
@@ -1211,14 +1311,15 @@ def about_legal():
 <p>When ad units go live, Google and its partners may use cookies or similar technology to serve and measure ads, including ads based on prior visits to this or other sites. You can opt out of personalized advertising at Google Ads Settings and at aboutads.info. Where the law requires it, we will ask for consent before advertising cookies are set. Our Consent Mode defaults keep ad storage denied until that consent step is added. Publisher details also appear in the site root ads.txt file.</p>
 <p>An advertiser does not choose beach facts. See the <a href="/ad-disclosure/">advertising disclosure</a>.</p>
 <h2>Cookies</h2><p>Which FL Beach itself sets no cookies. Google Analytics 4 may set cookies only after you accept. Cloudflare Web Analytics does not use cookies. When AdSense ad units are active and consent is granted, Google may set advertising cookies. The site works if your browser blocks cookies.</p>
+<h2>Favorite beach</h2><p>If you save a favorite beach, that choice stays in local storage in your browser. It is not sent to us. Clear the browser storage to remove it.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages, which may log IP addresses for security and operations.</p>
 <h2>Your rights</h2><p>You can ask us to access, correct or delete personal information we hold. Email <a href="mailto:{CONTACT}">{CONTACT}</a>. Residents of some states and countries may have additional rights, which we will honor.</p>
 <h2>Children</h2><p>The site is for a general audience and is not directed at children under 13. We do not knowingly collect personal information from children.</p>
 <h2>Changes</h2><p>We will post changes here with a new date.</p>'''),
-    "/disclaimer/": ("Disclaimer", f'''<p>Last updated {D}.</p>
+    "/disclaimer/": ("Disclaimer", f'''<p>Last updated {PILOT_DATE_H}.</p>
 <h2>Not a park agency</h2><p>Which FL Beach is independent. It is not affiliated with, endorsed by, or speaking for any county, city, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, or the Florida Department of Health. Names identify places.</p>
 <h2>Rules and conditions change</h2><p>Fees, hours, lifeguard schedules, dog rules and access equipment change. Our pages reflect the sources on the date shown. The agency page and the signs at the beach control.</p>
-<h2>No live conditions, and no medical advice</h2><p>We do not state current red tide or bacteria conditions. Health notes are summaries of agency pages, not medical advice. Talk to a clinician about your own health. Suitability notes are our planning opinions.</p>
+<h2>Conditions, and no medical advice</h2><p>Sarasota pages show NOAA tide predictions, NWS alerts, and FWC sample categories with source times. Those readings can be missing or stale. Bacteria advisories stay on the health department pages. Health notes are summaries of agency pages, not medical advice. Talk to a clinician about your own health. Suitability notes are our planning opinions. We do not publish a swimming safety score.</p>
 <h2>Accuracy</h2><p>We cite sources and omit what we cannot verify. Errors still happen. <a href="/contact/">Report one</a> and we will correct a verified mistake.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, Joshua Israel Ventures LLC is not liable for loss from reliance on this site. See the <a href="/terms/">terms of use</a>.</p>'''),
     "/copyright/": ("Copyright and DMCA Policy", f'''<p>Last updated {D}. Original text, design and compilations on Which FL Beach are owned by Joshua Israel Ventures LLC. Facts are cited to their sources. The site does not reproduce park photos. See the <a href="/image-policy/">image policy</a>.</p>
@@ -1269,8 +1370,9 @@ def extras():
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                 "".join("<url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (url(p), m) for p, m in PAGES) + "</urlset>\n")
     lines = ["# %s" % BRAND, "",
-             "> Which FL Beach (whichflbeach.com) helps a reader pick a Florida beach. Each beach page covers parking, shelling, red tide links, beach wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts are cited to county or city parks, Florida State Parks, FWC, and the Florida Department of Health. Verified %s. The site does not state current red tide or bacteria conditions." % PUBLISHED_H,
+             "> Which FL Beach (whichflbeach.com) helps a reader pick a Florida beach. Each beach page covers parking, shelling, red tide links, beach wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts are cited to county or city parks, Florida State Parks, FWC, and the Florida Department of Health. Verified %s. Sarasota pages load NOAA tides, NWS alerts, and FWC samples. Bacteria results stay on the health department map." % PUBLISHED_H,
              "", "## Guides",
+             "- [Sarasota tides and conditions today](%s)" % url("/today/"),
              "- [How to pick a Florida beach](%s)" % url("/guides/how-to-pick-a-florida-beach/"),
              "- [Free parking](%s)" % url("/guides/free-parking/"),
              "- [Red tide history and where to check](%s)" % url("/guides/red-tide/"),
@@ -1323,7 +1425,7 @@ def main():
             raise SystemExit("bad region or county on %s" % b["slug"])
     for b in BEACHES:
         beach_page(b)
-    beaches_index(); region_pages(); county_pages(); guides(); home(); about_legal(); not_found(); extras()
+    beaches_index(); region_pages(); county_pages(); guides(); today_page(); home(); about_legal(); not_found(); extras()
     if LAUNCH and not GA4_ID:
         print("WARNING: GA4_ID is empty. check.py --launch fails until you set a G- measurement ID.")
     print(len(BEACHES), "beaches", len(PAGES), "sitemap urls", "LAUNCH" if LAUNCH else "PREVIEW")
