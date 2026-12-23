@@ -18,7 +18,7 @@ table.stats th{width:34%;background:#eef4f5}table.list thead th{background:var(-
 .picker{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1rem 0}
 .picker fields,.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
 .filters label,.picker label{font-weight:700;font-size:.92rem;display:grid;gap:.2rem}
-select{font:inherit;padding:.45rem .5rem;border:2px solid #6b7a83;border-radius:6px;background:#fff;color:var(--ink)}
+select,input[type=date]{font:inherit;padding:.45rem .5rem;border:2px solid #6b7a83;border-radius:6px;background:#fff;color:var(--ink)}
 #picker-results{list-style:none;padding:0;margin:.8rem 0 0}.hit{border-top:1px solid var(--line);padding:.55rem 0}.hit p{margin:.15rem 0}
 .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}.tag{background:var(--sand);border:1px solid #ead7a4;border-radius:999px;padding:.05rem .55rem;font-size:.82rem;font-weight:700}
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;margin:.5rem 0}summary{font-weight:700;cursor:pointer}
@@ -45,3 +45,15 @@ footer.site{background:var(--navy);color:#eef3f6;padding:1.5rem 0;margin-top:2re
 .article-thumb{margin:0 0 1rem}
 .article-thumb img{width:100%;height:auto;border-radius:8px;display:block}
 .article-thumb figcaption{font-size:.88rem;color:var(--muted);margin-top:.35rem}
+.conditions{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1.2rem 0}
+.conditions h2{margin-top:0}
+.cond-warn{background:#fff4e5;border-left:5px solid #b45309;padding:.7rem 1rem;border-radius:6px;margin:.8rem 0}
+.cond-missing,.cond-stale{background:#fff4e5;border:1px solid #e0b15a;border-radius:8px;padding:.55rem .75rem}
+.cond-stale{background:#fde8e8;border-color:#d48a8a}
+.cond-controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem;margin:.8rem 0}
+.cond-controls label{font-weight:700;font-size:.92rem;display:grid;gap:.2rem}
+.cond-alert-list{padding-left:1.2rem}
+.cond-alert-list li{margin:.5rem 0}
+.trip-card{background:var(--sand);border:1px solid #ead7a4;border-radius:10px;padding:.85rem 1rem;margin:1rem 0}
+.trip-card h2{margin-top:0;font-size:1.15rem}
+@media print{header.site,footer.site,.crumbs,.cond-controls,.btnrow,nav.main,.skip{display:none!important} .trip-card{border:2px solid #000}}
