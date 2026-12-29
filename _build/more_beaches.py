@@ -1,6 +1,9 @@
 """Remaining beach records. Imported at the end of beaches.py so add() already exists."""
 from beaches import add, fsp, FEE, NOFILL, NOCHAIR, NOMAT, NOSHELL, PIN_FAQ, PIN_DOG, PIN_LIFE, MAN_LIFE
 
+PIN_FEE = ("Pinellas County: annual parking passes", "https://pinellas.gov/annual-parking-permits/")
+PIN_PARK_FEE = "The Pinellas County annual parking passes page, updated 3 Dec 2026 and opened 29 Dec 2026, lists beach parking at Fort De Soto Park, Sand Key Park and Fred Howard Park as 3.50 dollars per hour, capped at 12 dollars per day. Boat ramp parking is 12 dollars per day. The annual beach pass is 95 dollars plus tax. The park page says a parking fee is required and does not reprint the hourly rate."
+
 FSP_DOG_NO = "The park page says pets are not allowed on the beach. Service animals are described separately on the page."
 FSP_GUARD_NO = "The park page says lifeguards are not provided. Swim at your own risk and read the flag sign."
 FSP_CHAIR = "The park page says a beach wheelchair is available at no charge. Ask at the place the page names. We do not print a phone number."
@@ -17,19 +20,20 @@ def park(slug, name, short, region, county, county_name, place, water, **k):
 # Manatee and Pinellas
 add(slug="manatee-public-beach", name="Manatee Public Beach", short="Manatee Public Beach", region="gulf", county="manatee",
     county_name="Manatee County", place="Holmes Beach", manager="Manatee County", water="gulf", dogs="no", shell="unstated",
-    chair="yes", mat="unstated", guard="yes", restroom="yes", kids=True, sunset=False,
+    chair="yes", mat="yes", guard="yes", restroom="yes", kids=True, sunset=False,
     parking="The location page lists parking. It says summer rain commonly floods beach parking and that the county grades the lots when they are dry enough. It does not state a price or a space count.",
     fills=NOFILL,
     dogs_note="The Manatee Public Beach page says pets are prohibited. The lifeguard page also says dogs are not allowed at the beaches.",
     shell_note=NOSHELL + " FWC's Manatee County live shell limit still applies if you pick anything up.",
-    chair_note="The amenity list includes beach wheelchairs. The page does not say where they are signed out.",
-    mat_note=NOMAT,
-    guard_note="The location page says lifeguards are on duty every day at Manatee Public Beach, 9 a.m. to 5 p.m. from Labor Day through Memorial Day and 9 a.m. to 7 p.m. from Memorial Day through Labor Day.",
+    chair_note="The location page opened 29 Dec 2026 says two wheelchairs and one walker are rented at no charge from the staff shed near concessions, first come first served. We do not print the phone number.",
+    mat_note="The location page says the wheelchair beach mat is 6 feet wide and 100 feet long, with a 12 foot wide T-end landing area. Access to the mat is just north of the Anna Maria Beach Cafe.",
+    guard_note="The location page opened 29 Dec 2026 says lifeguards are on duty 365 days a year at Manatee Public Beach, 9 a.m. to 5 p.m. from Labor Day through Memorial Day and 9 a.m. to 7 p.m. from Memorial Day through Labor Day.",
     rest_note="The amenity list includes restrooms.",
     angle="Manatee Public Beach is the Holmes Beach county park with a published all year lifeguard schedule and beach wheelchairs on the amenity list.",
     who="It suits a guarded swim on Anna Maria with a known clock. It does not suit a dog. The page also warns that summer rain floods the lot.",
     sources=[("Manatee County: Manatee Public Beach", "https://www.mymanatee.org/connect/locations/location-details/manatee-public-beach"), MAN_LIFE],
-    nearby=["coquina-beach", "cortez-beach"])
+    nearby=["coquina-beach", "cortez-beach"],
+    verified="2026-12-29", modified="2026-12-29")
 
 add(slug="cortez-beach", name="Cortez Beach", short="Cortez Beach", region="gulf", county="manatee", county_name="Manatee County",
     place="Bradenton Beach", manager="Manatee County", water="gulf", dogs="no", shell="unstated", chair="unstated", mat="unstated",
@@ -49,27 +53,27 @@ add(slug="cortez-beach", name="Cortez Beach", short="Cortez Beach", region="gulf
 add(slug="fort-de-soto", name="Fort De Soto Park", short="Fort De Soto", region="gulf", county="pinellas", county_name="Pinellas County",
     place="Tierra Verde", manager="Pinellas County", water="gulf", dogs="designated", shell="unstated", chair="unstated", mat="unstated",
     guard="seasonal", restroom="yes", kids=True, sunset=False,
-    parking="The park page lists a County parking fee of 6 dollars, payable by mobile app, pay by text, terminal, or annual pass. The app and pay by text options add a 0.35 dollar convenience fee. Hours on that page are 7 a.m. to sunset, seven days a week.",
+    parking=PIN_PARK_FEE + " Hours on the park page are 7 a.m. to sunset. The parks FAQ says Fort De Soto is open all year.",
     fills=NOFILL,
-    dogs_note="Pinellas County says dogs are not allowed on county beaches except the dog beach at Fort De Soto. That beach is reached from the dog park, and dogs may be off leash there if they are under voice control. The rest of the beach is not a dog beach.",
+    dogs_note="Pinellas County says Fort De Soto is the only county park where dogs are allowed on the beach in a designated area. The beach entrance is at the far southwest corner of the dog park. The dog parks page opened 29 Dec 2026 says all dogs must be on a leash when outside the dog park area, and handlers must carry a leash at all times while in the park. The rest of the beach is not a dog beach.",
     shell_note=NOSHELL,
     chair_note="The park page describes a barrier free nature trail. It does not say there is a beach wheelchair. We do not treat the trail as a beach chair.",
     mat_note=NOMAT,
-    guard_note="The parks FAQ says to check signs for lifeguard availability and calls it seasonal. A 2026 county notice says seasonal lifeguards are stationed at Fort De Soto and Sand Key from April to September. Daily hours are not on that notice.",
+    guard_note="The parks FAQ opened 29 Dec 2026 says swimming is only permitted from the beach and that no lifeguard is on duty. A 2026 county hiring notice said seasonal lifeguards were stationed at Fort De Soto and Sand Key from April to September. Daily hours are not on that notice. Both are county pages. Read the sign at the beach the day you go.",
     rest_note="The park page lists restrooms and points to a diagram of locations.",
-    angle="Fort De Soto is the Pinellas County park with miles of Gulf beach, two swim centers, and the only county dog beach.",
+    angle="Fort De Soto is the Pinellas County park with Gulf beach, ferry service to Egmont Key and Shell Key, and the only county dog beach.",
     who="It suits a long beach day, a playground, and a dog only if you use the designated dog beach. It is a poor match if you need a beach wheelchair the page does not list.",
-    sources=[("Pinellas County: Fort De Soto Park", "https://pinellas.gov/parks/fort-de-soto-park/"), PIN_FAQ, PIN_DOG, PIN_LIFE],
+    sources=[("Pinellas County: Fort De Soto Park", "https://pinellas.gov/parks/fort-de-soto-park/"), PIN_FEE, PIN_FAQ, PIN_DOG, PIN_LIFE],
     nearby=["sand-key", "egmont-key"],
-    published="2026-11-19",
-    extra=["The page says the park has almost three miles of beach and ferry service to Egmont Key and to Shell Key. Concession details are on the park page. The county page also notes a 2024 dog friendly beach ranking; that list is not our score, and the sand rule is still the designated dog beach only."])
+    published="2026-11-19", verified="2026-12-29", modified="2026-12-29",
+    extra=["The park page opened 29 Dec 2026 lists ferry service to Egmont Key and to Shell Key, restrooms, concessions, and a dog park and beach. It says Fort De Soto is the only Pinellas County park where dogs are permitted on the beach, with beach access at the far southwest corner of the dog park."])
 
 add(slug="sand-key", name="Sand Key Park", short="Sand Key Park", region="gulf", county="pinellas", county_name="Pinellas County",
     place="Clearwater", manager="Pinellas County", water="gulf", dogs="no", shell="unstated", chair="unstated", mat="unstated",
     guard="seasonal", restroom="yes", kids=True, sunset=False,
-    parking="The park page says hourly and daily parking rates apply and that annual beach passes exist. It does not print the dollar amount. The page says the park is open 7 a.m. to sunset.",
+    parking=PIN_PARK_FEE + " The Sand Key park page says a parking fee is required and that the park is open 7 a.m. to sunset. The parks FAQ says county parks are closed the day after Thanksgiving and on Christmas Day.",
     fills=NOFILL,
-    dogs_note="Sand Key has a dog park. The county FAQ says dogs are not allowed on county beaches except the Fort De Soto dog beach. The dog park is not permission to use the sand.",
+    dogs_note="Sand Key has a dog park. The county FAQ and the Sand Key park page say dogs are not allowed on Sand Key Beach. Fort De Soto is the only Pinellas County park with a designated beach area where dogs are permitted. The dog park is not permission to use the sand.",
     shell_note=NOSHELL,
     chair_note=NOCHAIR,
     mat_note=NOMAT,
@@ -77,8 +81,9 @@ add(slug="sand-key", name="Sand Key Park", short="Sand Key Park", region="gulf",
     rest_note="The park page lists two bathhouses with changing stalls and restrooms, plus outdoor showers.",
     angle="Sand Key is the Clearwater county beach with paid parking, a dog park that is not the beach, and seasonal lifeguards named in a county notice.",
     who="It suits a Gulf day with restrooms and a playground when you will pay the posted parking rate. Leave the dog in the dog park rules, not on the sand.",
-    sources=[("Pinellas County: Sand Key Park", "https://pinellas.gov/parks/sand-key-park/"), PIN_FAQ, PIN_LIFE],
-    nearby=["fort-de-soto", "honeymoon-island"])
+    sources=[("Pinellas County: Sand Key Park", "https://pinellas.gov/parks/sand-key-park/"), PIN_FEE, PIN_FAQ, PIN_LIFE],
+    nearby=["fort-de-soto", "honeymoon-island"],
+    verified="2026-12-29", modified="2026-12-29")
 
 # State parks, Gulf and islands
 park("honeymoon-island", "Honeymoon Island State Park", "Honeymoon Island", "gulf", "pinellas", "Pinellas County", "Dunedin", "gulf",
@@ -137,12 +142,12 @@ park("anclote-key", "Anclote Key Preserve State Park", "Anclote Key", "gulf", "p
              ("/counties/pasco/", "Pasco County", "The county page for this one preserve, including the dog split and the lighthouse."),
          ],
          "end": [
-             ("/beaches/fort-de-soto/", "Fort De Soto", "6 dollar county parking, and a ferry the park page points at Egmont Key."),
+             ("/beaches/fort-de-soto/", "Fort De Soto", "County beach parking at 3.50 dollars an hour, capped at 12 dollars a day, and a ferry the park page points at Egmont Key."),
              ("/guides/best-shelling/", "Beaches where shelling is described", "Anclote is listed because the park page mentions shells and bans live shellfish."),
              ("/regions/gulf/", "Gulf Coast beaches", "Pasco is the north end of the Gulf pages in this guide."),
              ("/guides/how-to-pick-a-florida-beach/", "How to pick a Florida beach", "A missing lot is the constraint that ruins a car day."),
          ],
-         "compare": '<p><a href="/beaches/anclote-key/">Anclote</a> has no car lot. <a href="/beaches/siesta-beach/">Siesta Beach</a> states over 950 free spaces. <a href="/beaches/fort-de-soto/">Fort De Soto</a> states 6 dollars. <a href="/beaches/anastasia/">Anastasia</a> states 8 dollars as admission.</p>',
+         "compare": '<p><a href="/beaches/anclote-key/">Anclote</a> has no car lot. <a href="/beaches/siesta-beach/">Siesta Beach</a> states over 950 free spaces. <a href="/beaches/fort-de-soto/">Fort De Soto</a> is 3.50 dollars an hour, capped at 12 dollars a day. <a href="/beaches/anastasia/">Anastasia</a> states 8 dollars as admission.</p>',
          "compare_title": "Check another lot",
      },
      faqs=[

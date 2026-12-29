@@ -133,6 +133,9 @@ RUN_H = "20 Nov 2026"
 # 21 Nov 2026 recheck. Do not point older guides at this date.
 PARK = "2026-11-21"
 PARK_H = "21 Nov 2026"
+# 29 Dec 2026 recheck of Pinellas fees, Sarasota wheelchairs, Caspersen, and Manatee Public Beach.
+DEC = "2026-12-29"
+DEC_H = "29 Dec 2026"
 # Explicit lastmod (and first-publish when the second value is set) for hubs that changed
 # after the site-wide PUBLISHED date. Unlisted hubs keep PUBLISHED.
 HUB_DATES = {
@@ -146,12 +149,15 @@ HUB_DATES = {
     "/regions/": (None, "2026-11-19"),
     "/regions/gulf/": (None, "2026-11-21"),
     "/regions/atlantic/": (None, "2026-11-20"),
-    "/counties/pinellas/": (None, "2026-11-19"),
-    "/counties/sarasota/": (None, "2026-11-21"),
+    "/counties/sarasota/": (None, "2026-12-29"),
+    "/counties/pinellas/": (None, "2026-12-29"),
+    "/counties/manatee/": (None, "2026-12-29"),
     "/counties/pasco/": (None, "2026-11-21"),
     "/counties/st-johns/": (None, "2026-11-20"),
     "/about/": (None, "2026-11-19"),
-    "/guides/free-parking/": ("2026-11-21", "2026-11-21"),
+    "/guides/free-parking/": ("2026-11-21", "2026-12-29"),
+    "/guides/siesta-key-beach-accesses/": ("2026-12-29", "2026-12-29"),
+    "/guides/lifeguards-in-winter/": ("2026-12-29", "2026-12-29"),
     "/guides/best-for-dogs/": (None, "2026-11-19"),
     "/guides/best-for-snorkeling/": ("2026-11-19", "2026-11-19"),
     "/guides/best-for-accessibility/": (None, "2026-11-20"),
@@ -508,11 +514,11 @@ def region_pages():
             verified = PARK_H
             faqs = [
                 ("Does every Gulf beach have the sun setting over the water?", "The open water on this coast is to the west, so a clear evening can put the sun over the water. Weather, a dune, or a building can still block it. This page does not rank views. The sunset guide names the few park pages that actually mention sunset."),
-                ("Which Gulf beach should I open first?", "Open the constraint that would ruin the day. A dog points to Fort De Soto in this guide. A guarded swim points to the county pages that list lifeguards, such as Siesta Beach. A closed lot matters more than the coast: Caspersen's vehicle lot was closed on the county facility page checked 20 Nov 2026."),
+                ("Which Gulf beach should I open first?", "Open the constraint that would ruin the day. A dog points to Fort De Soto in this guide. A guarded swim points to the county pages that list lifeguards, such as Siesta Beach. A closed lot matters more than the coast: Caspersen's vehicle lot was still closed on the county facility page checked 29 Dec 2026."),
             ]
             extra = '''<p>This page is the county map for the Gulf shores in the guide. It is not a sunset ranking. <a href="/guides/best-for-sunsets/">Where the sun sets over the water</a> answers the direction question and names the three park pages that mention sunset. The beaches below face the same water whether or not their park page says so.</p>
 <p>Dog rules change at the county line. In this guide the Pinellas exception is the designated dog beach at <a href="/beaches/fort-de-soto/">Fort De Soto</a>. Most Gulf state park pages we cite keep pets off the sand. <a href="/beaches/honeymoon-island/">Honeymoon Island</a> is the state park with a named pet beach, separate from the main swim.</p>
-<p>A lifeguard line is whatever that county prints. <a href="/beaches/siesta-beach/">Siesta Beach</a> has a published window on the Sarasota beaches page. <a href="/beaches/caspersen-beach/">Caspersen Beach</a> is the opposite planning problem: on 20 Nov 2026 the <a href="https://www.sarasotacountyparks.com/Home/Components/FacilityDirectory/FacilityDirectory/603/6738" rel="nofollow noopener">county facility page</a> said the Harbor Drive vehicle lot, the restrooms, and the playground were closed after the 2024 storm washout, with entry on foot or by bicycle from South Brohard. That fact is written out on the Caspersen page.</p>
+<p>A lifeguard line is whatever that county prints. <a href="/beaches/siesta-beach/">Siesta Beach</a> has a published window on the Sarasota beaches page. <a href="/beaches/caspersen-beach/">Caspersen Beach</a> is the opposite planning problem: on 29 Dec 2026 the <a href="https://www.sarasotacountyparks.com/Home/Components/FacilityDirectory/FacilityDirectory/603/6738" rel="nofollow noopener">county facility page</a> said the Harbor Drive vehicle lot, the restrooms, and the playground were closed after the 2024 storm washout, with entry on foot or by bicycle from South Brohard. That fact is written out on the Caspersen page.</p>
 <p>Boat-only islands are not a backup lot. <a href="/beaches/cayo-costa/">Cayo Costa</a> and <a href="/beaches/don-pedro/">Don Pedro</a> are reached by boat. If the day depends on a car, pick a drive-up beach in the same county before you leave.</p>
 <p>Parking is a separate question from the coast. <a href="/guides/free-parking/">Which beaches have free parking</a> puts Sarasota's free lots next to state park admission and next to islands with no car lot. Those agency pages were opened 21 Nov 2026.</p>
 ''' + pack_reads(
@@ -528,7 +534,7 @@ def region_pages():
                     ("/beaches/fort-de-soto/", "Fort De Soto Park", "The Pinellas dog beach, plus two swim centers."),
                     ("/regions/atlantic/", "Atlantic Coast beaches", "The other direction: sunrise over the water, not sunset."),
                 ],
-                '<p>Compare the constraint, not the view. <a href="/beaches/siesta-beach/">Siesta Beach</a> is the large free lot with a published lifeguard window and no pet dogs. <a href="/beaches/fort-de-soto/">Fort De Soto</a> is the Pinellas dog beach. <a href="/beaches/caspersen-beach/">Caspersen</a> is the Venice shore whose vehicle lot the county had closed on 20 Nov 2026.</p>'
+                '<p>Compare the constraint, not the view. <a href="/beaches/siesta-beach/">Siesta Beach</a> is the large free lot with a published lifeguard window and no pet dogs. <a href="/beaches/fort-de-soto/">Fort De Soto</a> is the Pinellas dog beach. <a href="/beaches/caspersen-beach/">Caspersen</a> is the Venice shore whose vehicle lot the county still listed as closed on 29 Dec 2026.</p>'
                 '<p>Sunset questions belong on <a href="/guides/best-for-sunsets/">the sunset guide</a>.</p>',
                 "Check another Gulf beach",
             )
@@ -574,14 +580,14 @@ def county_pages():
 <p>An 1,800 foot section of Three Rooker beach is closed from May 1 to August 1 for nesting shorebirds. The boating section says the park covers nearly 12,000 acres of gulf waters. The fishing section says anglers report sea trout, redfish, snook, and sharks. That is the park's note about what people catch. It is not a promise for the day you go.</p>
 <p>The historic site section says the lighthouse is 110 feet and was built in 1887, and that it is open to the public only during special events. Primitive camping is permitted on the very north end of Anclote Key. The page says there is no water and no other amenities there, so you bring what you need and pack it out. A compostable toilet serves that camping area. A second compostable toilet sits a short distance from the lighthouse compound. The page does not describe running water.</p>
 ''' + next_reads([
-                ("/guides/free-parking/", "Which beaches have free parking", "Anclote is the row with no car lot. Siesta is the free lot. Fort De Soto is 6 dollars."),
+                ("/guides/free-parking/", "Which beaches have free parking", "Anclote is the row with no car lot. Siesta is the free lot. Fort De Soto now charges by the hour."),
                 ("/beaches/honeymoon-island/", "Honeymoon Island", "The next state park south. It has a lot, and the experiences page still does not print the day use fee."),
-                ("/beaches/fort-de-soto/", "Fort De Soto", "A Pinellas park that prints a 6 dollar county parking fee."),
+                ("/beaches/fort-de-soto/", "Fort De Soto", "A Pinellas park whose county fee page lists 3.50 dollars an hour, capped at 12 dollars a day."),
                 ("/beaches/caladesi-island/", "Caladesi Island", "Another boat or ferry island, reached from Honeymoon Island."),
             ], "Keep reading", "next-mid")
             tail = compare_box(
                 "Check another way in",
-                '<p><a href="/beaches/anclote-key/">Anclote Key</a> has no car lot on the page we checked. <a href="/beaches/honeymoon-island/">Honeymoon Island</a> is the drive-up state park next door, with a pet beach and a fee the experiences page does not print. <a href="/beaches/fort-de-soto/">Fort De Soto</a> prints 6 dollars and runs a ferry toward Egmont Key, which is a different island.</p>'
+                '<p><a href="/beaches/anclote-key/">Anclote Key</a> has no car lot on the page we checked. <a href="/beaches/honeymoon-island/">Honeymoon Island</a> is the drive-up state park next door, with a pet beach and a fee the experiences page does not print. <a href="/beaches/fort-de-soto/">Fort De Soto</a> charges 3.50 dollars an hour, capped at 12 dollars a day, and runs a ferry toward Egmont Key, which is a different island.</p>'
             ) + next_reads([
                 ("/regions/gulf/", "Gulf Coast beaches", "Pasco sits at the north end of the Gulf pages in this guide."),
                 ("/guides/how-to-pick-a-florida-beach/", "How to pick a Florida beach", "A missing lot is a constraint, the same as a dog rule or a lifeguard window."),
@@ -599,7 +605,7 @@ def county_pages():
             intro = "Sarasota County says select beach parking is free. Siesta Beach states over 950 free spaces. Several accesses are titled as no parking."
             extra = '''<p>The <a href="https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches" rel="nofollow noopener">beaches directory</a> checked 21 Nov 2026 says parking is available at select Sarasota County beaches and parks for free, on a first-come, first-served basis. It does not print a dollar amount. It also does not say every shoreline has a lot. The titles that take the lot away are <a href="/beaches/north-lido/">North Lido</a> (no parking), <a href="/beaches/palmer-point/">Palmer Point</a> (no parking, watercraft access only), Siesta Key accesses <a href="/beaches/siesta-access-3/">3</a>, <a href="/beaches/siesta-access-3b/">3B</a>, <a href="/beaches/siesta-access-10/">10</a>, <a href="/beaches/siesta-access-11/">11</a>, and <a href="/beaches/siesta-access-13/">13</a> (no parking, pedestrian only), and <a href="/beaches/turtle-campground/">Turtle Beach Campground</a> (no beach parking). Access 2 is titled as one accessible space and no other parking. This guide does not give Access 2 its own page. Access 11 is the odd title: no parking, and a lifeguard still on the amenity list.</p>
 <p>The <a href="https://sarasotacountyfl.qscend.com/311/knowledgebase/article/1010" rel="nofollow noopener">hours page</a>, which that site dates 25 Feb 2025 and which we opened 21 Nov 2026, says the main <a href="/beaches/siesta-beach/">Siesta Beach</a> lot is free and open year round from 6 a.m. to 10 p.m., with room for a recreational vehicle. It names accesses 3, 3B, 10, 11, and 13 as open 24 hours with no parking. It also says there is no overnight parking in county beach lots, and that lot hours are 6 a.m. to 10 p.m. unless a sign says otherwise. The Siesta destination page, opened the same day, says there are over 950 free spaces. That is the largest count the county prints in this set. The same two county pages disagree on the access mat (504 feet on the directory, 454 feet on the destination page) and on the lifeguard clock (4:45 p.m. on the directory, 5 p.m. on the destination page). The free lot is the part they agree on.</p>
-<p><a href="/beaches/caspersen-beach/">Caspersen</a> is not a free lot. The facility page checked 20 Nov 2026 said the Harbor Drive vehicle lot was closed after the 2024 storm washout, with entry on foot or by bicycle from <a href="/beaches/south-brohard/">South Brohard</a>. We did not reopen that facility page on 21 Nov. The directory listing does not repeat the closure in its title.</p>
+<p><a href="/beaches/caspersen-beach/">Caspersen</a> is not a free lot. The facility page checked 29 Dec 2026 still said the Harbor Drive vehicle lot, restrooms, and playground were closed after the 2024 storm washout, with entry on foot or by bicycle from <a href="/beaches/south-brohard/">South Brohard</a>. The directory listing does not repeat the closure in its title. Numbered Siesta Key accesses are compared on the <a href="/guides/siesta-key-beach-accesses/">Siesta Key beach accesses</a> guide.</p>
 <p>These county pages do not describe meters. The paid pattern in this guide is Pinellas County and the state parks, written out on the <a href="/guides/free-parking/">free parking guide</a>.</p>
 ''' + next_reads([
                 ("/guides/free-parking/", "Which beaches have free parking", "Sarasota's free lots, the state park prices, and the islands with no car lot."),
@@ -609,7 +615,7 @@ def county_pages():
             ], "Keep reading", "next-mid")
             tail = compare_box(
                 "Check another lot",
-                '<p><a href="/beaches/siesta-beach/">Siesta Beach</a> is the free lot with a published space count. <a href="/beaches/fort-de-soto/">Fort De Soto</a> in the next county north prints 6 dollars. <a href="/beaches/anclote-key/">Anclote Key</a> has no car lot. <a href="/beaches/caspersen-beach/">Caspersen</a> is the closed lot, not a free one.</p>'
+                '<p><a href="/beaches/siesta-beach/">Siesta Beach</a> is the free lot with a published space count. <a href="/beaches/fort-de-soto/">Fort De Soto</a> in the next county north charges 3.50 dollars an hour, capped at 12 dollars a day. <a href="/beaches/anclote-key/">Anclote Key</a> has no car lot. <a href="/beaches/caspersen-beach/">Caspersen</a> is the closed lot, not a free one.</p>'
             ) + next_reads([
                 ("/regions/gulf/", "Gulf Coast beaches", "Sarasota is one county on that coast, not the whole coast."),
                 ("/guides/how-to-pick-a-florida-beach/", "How to pick a Florida beach", "A free lot still fails if the dog rule or the lifeguard window is wrong."),
@@ -618,8 +624,35 @@ def county_pages():
             ], "More to check", "next-end")
             faqs = [
                 ("Is Sarasota County beach parking free?", "The directory checked 21 Nov 2026 says parking at select beaches and parks is free and first come, first served. It does not print a dollar amount. Titles that say no parking are exceptions. Siesta Beach states over 950 free spaces."),
-                ("Which Sarasota beaches have no parking?", "The directory titles name North Lido, Palmer Point, Siesta accesses 3, 3B, 10, 11, and 13, and Turtle Beach Campground. Access 2 is limited to one accessible space. Caspersen's vehicle lot was closed on the facility page checked 20 Nov 2026."),
+                ("Which Sarasota beaches have no parking?", "The directory titles name North Lido, Palmer Point, Siesta accesses 3, 3B, 10, 11, and 13, and Turtle Beach Campground. Access 2 is limited to one accessible space. Caspersen's vehicle lot was closed on the facility page checked 29 Dec 2026."),
                 ("Do the county pages describe meters?", "No. The directory and the hours page describe free select lots, lot hours, and named accesses with no parking. They do not describe meters."),
+            ]
+        elif key == "pinellas":
+            verified = DEC_H
+            intro = "Pinellas beach parking is 3.50 dollars an hour, capped at 12 dollars a day, at Fort De Soto and Sand Key. Fort De Soto is the only county dog beach."
+            extra = '''<p>This guide covers four Pinellas beaches: <a href="/beaches/fort-de-soto/">Fort De Soto</a>, <a href="/beaches/sand-key/">Sand Key</a>, <a href="/beaches/honeymoon-island/">Honeymoon Island</a>, and <a href="/beaches/caladesi-island/">Caladesi Island</a>. The first two are county parks. The last two are Florida State Parks. That split matters for dogs, fees, and lifeguards.</p>
+<p>The <a href="https://pinellas.gov/annual-parking-permits/" rel="nofollow noopener">county parking passes page</a>, updated 3 Dec 2026 and opened 29 Dec 2026, lists beach parking at Fort De Soto, Sand Key and Fred Howard as 3.50 dollars per hour, capped at 12 dollars per day. Boat ramp parking is 12 dollars per day. The annual beach pass is 95 dollars plus tax. The Fort De Soto and Sand Key park pages say a parking fee is required and do not reprint that hourly rate. Hours on both park pages are 7 a.m. to sunset. Honeymoon Island and Caladesi use the state park fee pages. Their experiences pages do not print the day use dollar amount, so this hub does not invent one.</p>
+<p>Dogs are not a countywide beach rule. The <a href="https://pinellas.gov/parks-and-preserves-frequently-asked-questions/" rel="nofollow noopener">parks FAQ</a> and the <a href="https://pinellas.gov/dog-parks/" rel="nofollow noopener">dog parks page</a> say Fort De Soto is the only Pinellas County park where dogs are allowed on the beach, in a designated area reached from the dog park. Sand Key has a dog park. The Sand Key park page says dogs are not allowed on Sand Key Beach. Honeymoon Island has a named pet beach on the southern tip. Caladesi bans pets on the beach and on the ferry.</p>
+<p>Lifeguards are not a winter promise here. The parks FAQ opened 29 Dec 2026 says swimming at Fort De Soto is only from the beach and that no lifeguard is on duty. A 2026 county hiring notice said seasonal lifeguards were stationed at Fort De Soto and Sand Key from April to September. Honeymoon Island says lifeguards are not provided. See the <a href="/guides/lifeguards-in-winter/">winter lifeguard guide</a> for the Gulf beaches that do publish an all year clock.</p>
+''' + next_reads([
+                ("/guides/free-parking/", "Which beaches have free parking", "Pinellas is the paid county column. Sarasota is the free lot column."),
+                ("/beaches/fort-de-soto/", "Fort De Soto", "The only county dog beach, and the hourly parking rate."),
+                ("/beaches/honeymoon-island/", "Honeymoon Island", "A state park pet beach, shelling on the north spit, and free beach wheelchairs."),
+                ("/guides/lifeguards-in-winter/", "Lifeguards in winter", "Fort De Soto and Sand Key are not on the all year guarded list."),
+            ], "Keep reading", "next-mid")
+            tail = compare_box(
+                "Check another county",
+                '<p><a href="/beaches/siesta-beach/">Siesta Beach</a> states a free lot and a published lifeguard window. <a href="/beaches/fort-de-soto/">Fort De Soto</a> charges by the hour and is the Pinellas dog beach. <a href="/beaches/honeymoon-island/">Honeymoon Island</a> is the state park with a pet beach. <a href="/beaches/caladesi-island/">Caladesi</a> is the ferry island that bans pets on the sand.</p>'
+            ) + next_reads([
+                ("/regions/gulf/", "Gulf Coast beaches", "Pinellas sits between Pasco and Manatee on that coast."),
+                ("/guides/best-for-dogs/", "Beaches that allow dogs on the sand", "A dog park next to the sand is not the beach."),
+                ("/beaches/sand-key/", "Sand Key", "Paid parking, a dog park, and no dogs on the beach."),
+                ("/guides/how-to-pick-a-florida-beach/", "How to pick a Florida beach", "A fee, a dog rule, and a lifeguard window can each decide the day."),
+            ], "More to check", "next-end")
+            faqs = [
+                ("How much is Pinellas beach parking?", "The county fee page opened 29 Dec 2026 lists 3.50 dollars per hour, capped at 12 dollars per day, at Fort De Soto, Sand Key and Fred Howard. The park pages say a fee is required and do not reprint the rate."),
+                ("Where can I take a dog on a Pinellas beach?", "Fort De Soto is the only county park with a designated dog beach. Honeymoon Island has a pet beach on the southern tip. Sand Key Beach and Caladesi do not allow dogs on the sand."),
+                ("Are Pinellas county beaches guarded in winter?", "The parks FAQ opened 29 Dec 2026 says no lifeguard is on duty for swimming at Fort De Soto. A 2026 hiring notice described seasonal guards at Fort De Soto and Sand Key from April to September."),
             ]
         body = '<article class="prose wide"><h1>%s beaches</h1>%s<p class="answer">%s</p>%s<ul class="cards">%s</ul>%s%s%s</article>' % (
             E(name), byline(verified), E(intro), extra, "".join(card(b) for b in bs), tail, pick_links(bs, region), faq_html(faqs))
@@ -672,8 +705,8 @@ def free_parking():
     thumb = news_thumb(photo, "Dune grass and a sandy path between a beach parking area and the shore, in daylight")
     image = "/" + photo if has else None
 
-    def row(place, fact):
-        return "<tr><td>%s</td><td>%s</td><td>21 Nov 2026</td></tr>" % (place, fact)
+    def row(place, fact, verified="21 Nov 2026"):
+        return "<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (place, fact, verified)
 
     table = (
         '<div class="tablewrap"><table class="list"><thead><tr>'
@@ -685,9 +718,11 @@ def free_parking():
             row('<a href="/counties/sarasota/">Sarasota County beaches</a>',
                 "The directory says parking at select county beaches and parks is free on a first-come, first-served basis. It does not print a dollar amount. Titles that say no parking are not free lots."),
             row('<a href="/beaches/fort-de-soto/">Fort De Soto</a>',
-                "Pinellas County lists a 6 dollar parking fee. The app and pay by text options add a 0.35 dollar convenience fee."),
+                "The county annual parking passes page lists beach parking at 3.50 dollars per hour, capped at 12 dollars per day. Boat ramp parking is 12 dollars per day.",
+                "29 Dec 2026"),
             row('<a href="/beaches/sand-key/">Sand Key</a>',
-                "The park page says hourly and daily rates apply and that annual beach passes exist. It does not print the dollar amount."),
+                "The park page says a parking fee is required and does not print the amount. The county fee page lists the same 3.50 dollars per hour, capped at 12 dollars per day, for Sand Key, Fort De Soto and Fred Howard.",
+                "29 Dec 2026"),
             row('<a href="/beaches/anastasia/">Anastasia</a>',
                 "The hours page lists 8 dollars per vehicle for up to eight people, 4 dollars for a single occupant vehicle, and 2 dollars for a pedestrian, a bicyclist, or an extra passenger."),
             row('<a href="/beaches/henderson-beach/">Henderson Beach</a>',
@@ -707,25 +742,25 @@ def free_parking():
         "Which Florida Beaches Have Free Parking? | %s" % BRAND,
         "Which Florida beaches have free parking?",
         "Free parking is a Sarasota County rule for select lots. State parks and Pinellas charge a vehicle fee. Some islands have no car lot.",
-        '''<div class="answer"><p><strong>In this guide, free parking is a Sarasota County sentence.</strong> The state park beaches we opened on 21 Nov 2026 charge a vehicle admission, and the printed amount is not the same park to park. Pinellas prints a county fee or says hourly and daily rates apply. A beach with no car lot is not a free lot.</p></div>
-<p>A row is here only when we opened that agency page on 21 Nov 2026 and it said free, printed a price, or said there is no lot. If a page is silent, we do not call the lot free. None of these pages used the word meter. A flat fee, a pair of hourly and daily rates, and a vehicle admission are three different things, and this page keeps them apart.</p>
+        '''<div class="answer"><p><strong>In this guide, free parking is a Sarasota County sentence.</strong> The state park beaches we opened on 21 Nov 2026 charge a vehicle admission, and the printed amount is not the same park to park. Pinellas now prints an hourly beach parking rate on the county fee page opened 29 Dec 2026. A beach with no car lot is not a free lot.</p></div>
+<p>A row is here only when we opened that agency page and it said free, printed a price, or said there is no lot. If a page is silent, we do not call the lot free. None of these pages used the word meter. A flat fee, an hourly rate with a daily cap, and a vehicle admission are different things, and this page keeps them apart.</p>
 <h2>What the pages say</h2>
 %s
 <p class="note">The date is the day we opened the page, not the day the agency last edited it. The Sarasota hours page says it was updated 25 Feb 2025. We still opened it on 21 Nov 2026.</p>
 <h2>Sarasota is the free column, with named holes</h2>
 <p>The <a href="https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches" rel="nofollow noopener">beaches directory</a> says parking is available at select beaches and parks for free on a first-come, first-served basis. <a href="/beaches/siesta-beach/">Siesta Beach</a> is the page that counts the spaces: over 950, and the <a href="https://sarasotacountyfl.qscend.com/311/knowledgebase/article/1010" rel="nofollow noopener">hours page</a> says that main lot is free from 6 a.m. to 10 p.m. year round. The same hours page says there is no overnight parking in county beach lots.</p>
 <p>The directory titles that remove the lot are <a href="/beaches/north-lido/">North Lido</a>, <a href="/beaches/palmer-point/">Palmer Point</a> (watercraft access only), Siesta accesses <a href="/beaches/siesta-access-3/">3</a>, <a href="/beaches/siesta-access-3b/">3B</a>, <a href="/beaches/siesta-access-10/">10</a>, <a href="/beaches/siesta-access-11/">11</a>, and <a href="/beaches/siesta-access-13/">13</a>, and <a href="/beaches/turtle-campground/">Turtle Beach Campground</a>. Access 2 is titled as one accessible space and no other parking. This guide does not give Access 2 its own page. Access 11 is the odd title: no parking, and a lifeguard still on the amenity list. The hours page adds that accesses 3, 3B, 10, 11, and 13 stay open 24 hours and still have no parking.</p>
-<p><a href="/beaches/caspersen-beach/">Caspersen</a> is not in the free column. The facility page checked 20 Nov 2026 said the vehicle lot was closed. We did not reopen that facility page today. A closed lot is not a lot that costs nothing.</p>
+<p><a href="/beaches/caspersen-beach/">Caspersen</a> is not in the free column. The facility page checked 29 Dec 2026 still said the vehicle lot was closed. A closed lot is not a lot that costs nothing.</p>
 <h2>State parks do not share one price</h2>
 <p>The <a href="https://www.floridastateparks.org/fees" rel="nofollow noopener">statewide fees page</a> says daily entrance is per vehicle for two to eight people, that county surcharges may apply, and that children under six are admitted free. It tells you to open the park page for the number. We did. <a href="/beaches/anastasia/">Anastasia</a> is 8 dollars for a vehicle with up to eight people. <a href="/beaches/henderson-beach/">Henderson Beach</a> and <a href="/beaches/big-lagoon/">Big Lagoon</a> are 6 dollars on that same split, and Big Lagoon adds a separate boat launch price. <a href="/beaches/big-talbot/">Big Talbot</a> is the cheap outlier at 3 dollars, except the wayside picnic area, which the picnicking section says has no entry fee. Copying one of those numbers onto the next state park would be a guess. Most experiences pages in this guide still do not print the day use fee at all. Those parks are not listed above, and they are not free by omission.</p>
 <h2>Pinellas prints a county charge</h2>
-<p><a href="/beaches/fort-de-soto/">Fort De Soto</a> is a flat 6 dollars, payable by app, text, terminal, or an annual pass, with a 0.35 dollar convenience fee on the app and on text. <a href="/beaches/sand-key/">Sand Key</a> says hourly and daily rates apply and does not print either number. We leave the blank. Both pages were opened 21 Nov 2026. Hours on both are 7 a.m. to sunset.</p>
+<p>The <a href="https://pinellas.gov/annual-parking-permits/" rel="nofollow noopener">Pinellas County annual parking passes page</a>, updated 3 Dec 2026 and opened 29 Dec 2026, lists beach parking at <a href="/beaches/fort-de-soto/">Fort De Soto</a>, <a href="/beaches/sand-key/">Sand Key</a> and Fred Howard Park as 3.50 dollars per hour, capped at 12 dollars per day. Boat ramp parking is 12 dollars per day. The annual beach pass is 95 dollars plus tax. The Fort De Soto and Sand Key park pages say a parking fee is required. They do not reprint the hourly rate. Hours on both park pages are 7 a.m. to sunset. The older 6 dollar flat fee is no longer the figure on that county fee page.</p>
 <h2>No car lot</h2>
 <p><a href="/beaches/anclote-key/">Anclote Key</a> is the clearest case we rechecked. The experiences page says boat or ferry from Tarpon Springs or New Port Richey, and it stops there. No operator, no fare, no island lot. <a href="/counties/pasco/">Pasco County</a> in this guide is that one preserve. Treat a ferry you have not priced as an unknown, not as free parking.</p>
 ''' % table + pack_reads(
             [
                 ("/beaches/siesta-beach/", "Siesta Beach", "Over 950 free spaces, and the only large count the county prints."),
-                ("/beaches/fort-de-soto/", "Fort De Soto", "A 6 dollar county fee, plus 0.35 dollar if you pay in the app."),
+                ("/beaches/fort-de-soto/", "Fort De Soto", "3.50 dollars an hour, capped at 12 dollars a day, on the county fee page."),
                 ("/beaches/anastasia/", "Anastasia State Park", "8 dollars a vehicle. The hours page calls that charge admission."),
                 ("/beaches/anclote-key/", "Anclote Key", "No car lot. A ferry from Tarpon Springs or New Port Richey, with no fare on the page."),
             ],
@@ -735,13 +770,13 @@ def free_parking():
                 ("/counties/pasco/", "Pasco County", "One beach in this guide, and it has no car lot."),
                 ("/beaches/big-talbot/", "Big Talbot Island", "3 dollars at the named lots, and a wayside picnic area with no entry fee."),
             ],
-            '<p>Four different answers. <a href="/beaches/siesta-beach/">Siesta</a> states a free lot. <a href="/beaches/fort-de-soto/">Fort De Soto</a> states 6 dollars. <a href="/beaches/anastasia/">Anastasia</a> states 8 dollars and calls it admission. <a href="/beaches/anclote-key/">Anclote Key</a> has no lot to price. <a href="/beaches/big-talbot/">Big Talbot</a> is the state park that prints 3 dollars and then exempts one picnic area.</p>',
+            '<p>Four different answers. <a href="/beaches/siesta-beach/">Siesta</a> states a free lot. <a href="/beaches/fort-de-soto/">Fort De Soto</a> is 3.50 dollars an hour, capped at 12 dollars a day. <a href="/beaches/anastasia/">Anastasia</a> states 8 dollars and calls it admission. <a href="/beaches/anclote-key/">Anclote Key</a> has no lot to price. <a href="/beaches/big-talbot/">Big Talbot</a> is the state park that prints 3 dollars and then exempts one picnic area.</p>',
             "Check another lot",
         ),
         [
             ("Which beaches in this guide have free parking?", "Sarasota County's directory, checked 21 Nov 2026, says parking at select beaches and parks is free and first come, first served. Siesta Beach states over 950 free spaces. A directory title that says no parking is not a free lot."),
             ("Do Florida State Parks beaches include free parking?", "Not on the pages we opened 21 Nov 2026. The statewide fees page charges a vehicle admission and does not print one dollar amount. Anastasia lists 8 dollars. Henderson Beach and Big Lagoon list 6 dollars. Big Talbot lists 3 dollars, and its wayside picnic area has no entry fee."),
-            ("Is a beach free to park if the page never names a price?", "No. Silence is not a free lot. Sand Key says hourly and daily rates apply and does not print the amount. We do not fill that gap."),
+            ("Is a beach free to park if the page never names a price?", "No. Silence is not a free lot. The Sand Key park page says a parking fee is required and does not print the amount. The county fee page opened 29 Dec 2026 does print 3.50 dollars an hour, capped at 12 dollars a day."),
             ("Are the lots metered?", "The county and state park pages checked for this guide do not describe meters. They describe a free county lot, a flat county fee, hourly and daily rates, or a vehicle admission."),
         ],
         [
@@ -750,6 +785,7 @@ def free_parking():
             ("Sarasota County: beach and parking hours", "https://sarasotacountyfl.qscend.com/311/knowledgebase/article/1010"),
             ("Pinellas County: Fort De Soto Park", "https://pinellas.gov/parks/fort-de-soto-park/"),
             ("Pinellas County: Sand Key Park", "https://pinellas.gov/parks/sand-key-park/"),
+            ("Pinellas County: annual parking passes", "https://pinellas.gov/annual-parking-permits/"),
             ("Florida State Parks: Anastasia hours and fees", "https://www.floridastateparks.org/Anastasia/hours-fees"),
             ("Florida State Parks: Henderson Beach hours and fees", "https://www.floridastateparks.org/parks-and-trails/henderson-beach-state-park/hours-fees"),
             ("Florida State Parks: Big Lagoon hours and fees", "https://www.floridastateparks.org/parks-and-trails/big-lagoon-state-park/hours-fees"),
@@ -758,12 +794,122 @@ def free_parking():
             ("Florida State Parks: fees", "https://www.floridastateparks.org/fees"),
             ("Florida State Parks: Anclote Key", "https://www.floridastateparks.org/parks-and-trails/anclote-key-preserve-state-park/experiences-amenities"),
         ],
-        verified_h=PARK_H,
+        verified_h=DEC_H,
         published=PARK,
-        modified=PARK,
+        modified=DEC,
         image=image,
         thumb=thumb,
         crumbs=[("/", "Home"), ("/beaches/", "Beaches"), ("/guides/free-parking/", "Free parking")],
+    )
+
+def siesta_accesses():
+    guide(
+        "/guides/siesta-key-beach-accesses/",
+        "Siesta Key Beach Accesses | %s" % BRAND,
+        "Siesta Key beach accesses: parking, dogs, and lifeguards",
+        "Siesta Key numbered accesses differ on parking, dogs, and lifeguards. The hours page names five pedestrian only points.",
+        '''<div class="answer"><p><strong>Siesta Beach is the staffed park with the big free lot.</strong> The numbered accesses along the same island are a different trip. Several have no parking. One is the dog beach. One still lists a lifeguard even though the title says pedestrian only.</p></div>
+<p>People search for Siesta Key parking as if the island were one beach. The county pages do not treat it that way. <a href="/beaches/siesta-beach/">Siesta Beach</a> is the destination park. The numbered accesses are separate directory entries, and the <a href="https://sarasotacountyfl.qscend.com/311/knowledgebase/article/1010" rel="nofollow noopener">beach and parking hours page</a> singles out five of them for a 24 hour pedestrian rule. If you drive to the wrong access, you can end up looking for a space the county never promised.</p>
+<p>We opened the <a href="https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches" rel="nofollow noopener">Sarasota County beach directory</a> and the hours page again on 29 Dec 2026. The notes below follow those pages. They do not invent a space count for an access the county left blank.</p>
+<h2>Start with the main park if you need a car, a guard, or a restroom</h2>
+<p>The Siesta Beach destination page says the park has over 950 free parking spaces, including room for recreational vehicles, motorcycles, and accessible spaces. The hours page says that main lot is free and open year round from 6 a.m. to 10 p.m. Dry sand at county beaches is otherwise listed as 6 a.m. to 10 p.m. Overnight parking is not allowed in county beach lots.</p>
+<p>The same destination page says only service animals are allowed on Siesta Beach. Beach wheelchairs are free, year round, and signed out at the main pavilion concession. The directory says the access mat extends 504 feet toward the Gulf. The destination page says 454 feet. Both are county pages. Use the sign at the beach for the day you go.</p>
+<p>Lifeguard hours also split. The directory says guards are on duty 10 a.m. to 4:45 p.m., seven days a week, at six named beaches including Siesta Beach. The destination page says 10 a.m. to 5 p.m. Plan on the earlier close if you need a guarded swim. After that window, the water is unguarded even if people are still on the sand.</p>
+<p>The Siesta Key Breeze trolley is free, the destination page says, and runs 8 a.m. to 10 p.m. every day, with modified hours on some holidays. That matters when the main lot is busy. It does not create parking at an access the hours page lists as pedestrian only.</p>
+<h2>The five accesses the hours page names</h2>
+<p>The hours page says wet sand stays open 24 hours, and that pedestrians can reach the shoreline through Siesta Beach Accesses 3, 3B, 10, 11, and 13. All of those accesses are open 24 hours and do not provide parking. The directory titles match that rule.</p>
+<p><a href="/beaches/siesta-access-3/">Access 3</a> and <a href="/beaches/siesta-access-3b/">Access 3B</a> are both titled no parking, pedestrian access only. Access 3 lists beach access, birding, swimming, and wildlife viewing. Access 3B lists beach access, birding, and swimming. Neither lists a restroom, a lifeguard, or a dog rule.</p>
+<p><a href="/beaches/siesta-access-10/">Access 10</a> and <a href="/beaches/siesta-access-13/">Access 13</a> follow the same pedestrian pattern, with an unpaved trail added to the amenity list. Treat them as walk in points, not as backup lots for Siesta Beach.</p>
+<p><a href="/beaches/siesta-access-11/">Access 11</a> is the odd one. The title says no parking, pedestrian access only. The amenity list still includes a lifeguard. The county beaches page names six guarded beaches and does not add Access 11 to that six beach clock. If a guarded swim is the reason for the trip, Siesta Beach is the clearer choice.</p>
+<h2>Access 1 is the dog beach, not a second Siesta Beach</h2>
+<p><a href="/beaches/siesta-access-1/">Siesta Key Beach Access 1</a> is the island access the directory marks dog friendly with a leash required. The list also includes swimming, birding, and wildlife viewing. It does not list a lifeguard or a restroom. The facility page lists hours of 6 a.m. to 10 p.m. The directory does not state a space count or a fee, and Access 1 is not on the hours page list of pedestrian only accesses.</p>
+<p>That split catches people who read a Siesta Key headline and bring a dog to the main pavilion. The main beach page is explicit: only service animals. Access 1 is the published pet exception on the island. <a href="/beaches/maxine-barritt/">Maxine Barritt Park</a> in Venice is the other Sarasota beach listing marked dog friendly with a leash required.</p>
+<h2>The short list accesses: 4, 5, 7, 8, 9, and 12</h2>
+<p><a href="/beaches/siesta-access-4/">Access 4</a>, <a href="/beaches/siesta-access-5/">Access 5</a>, <a href="/beaches/siesta-access-7/">Access 7</a>, <a href="/beaches/siesta-access-8/">Access 8</a>, and <a href="/beaches/siesta-access-9/">Access 9</a> share a short directory list: beach access, birding, swimming, an unpaved trail, and wildlife viewing. <a href="/beaches/siesta-access-12/">Access 12</a> has the same short list. None of those titles say no parking. None of them list a lifeguard or a restroom. The hours page does not put them in the 24 hour pedestrian group.</p>
+<p>A missing no parking title is not a published space count. The directory says parking is available at select county beaches for free, first come, first served. It does not say every numbered access has a lot. If you are driving, Siesta Beach is the access with a printed space count.</p>
+<p>Access 2 is on the directory and is not a page on this site. The title says parking is limited to one accessible space, with no additional parking. Do not treat Access 2 as overflow for the main lot.</p>
+<h2>Nearby pages that change the plan</h2>
+<p><a href="/beaches/turtle-beach/">Turtle Beach</a> is the south end county park with a boat ramp, a fishing pier, a playground, and a restroom. The directory does not list a lifeguard there. <a href="/beaches/turtle-campground/">Turtle Beach Campground</a> is titled as having no beach parking. <a href="/beaches/palmer-point/">Palmer Point</a> is titled no parking, watercraft access only.</p>
+<p>North of the island, <a href="/beaches/lido-beach/">Lido Beach</a> is one of the six guarded county beaches and lists a pool. The beaches page says Lido wheelchairs are signed out at the lifeguard station. <a href="/beaches/north-lido/">North Lido</a> is titled no parking.</p>
+''' + pack_reads(
+            [
+                ("/beaches/siesta-beach/", "Siesta Beach", "Over 950 free spaces, a published guard window, and no pet dogs."),
+                ("/beaches/siesta-access-1/", "Siesta Access 1", "The island listing marked dog friendly with a leash required."),
+                ("/beaches/siesta-access-11/", "Siesta Access 11", "No parking in the title, and a lifeguard still on the amenity list."),
+            ],
+            [
+                ("/counties/sarasota/", "Sarasota County beaches", "The free lot sentence next to the no parking titles."),
+                ("/guides/best-for-dogs/", "Beaches that allow dogs on the sand", "Access 1 is the Siesta Key exception. The main beach is not."),
+                ("/guides/free-parking/", "Which beaches have free parking", "A missing no parking title is still not a space count."),
+                ("/guides/lifeguards-in-winter/", "Lifeguards in winter", "Siesta is one of six Sarasota beaches with a published daily clock."),
+            ],
+            '<p>Need a car and a guard? Start at <a href="/beaches/siesta-beach/">Siesta Beach</a>. Need a dog on the sand? Use <a href="/beaches/siesta-access-1/">Access 1</a> or <a href="/beaches/maxine-barritt/">Maxine Barritt</a>. Need a walk after the lot closes? The hours page names Access 3, 3B, 10, 11, and 13.</p>',
+            "Check another access",
+        ),
+        [
+            ("Which Siesta Key accesses have no parking?", "The county hours page names Access 3, 3B, 10, 11, and 13 as open 24 hours with no parking. The beach directory titles those same accesses as pedestrian access only."),
+            ("Where can I take a dog on Siesta Key?", "The directory marks Siesta Key Beach Access 1 as dog friendly with a leash required. The Siesta Beach page allows only service animals on that beach."),
+            ("Does Access 11 have a lifeguard if it has no parking?", "Yes. The directory lists a lifeguard at Access 11 and still titles that access as no parking, pedestrian only. The six beach clock does not name Access 11."),
+            ("Is the main Siesta Beach lot free?", "The Siesta Beach page says there are over 950 free spaces. The hours page says that main lot is free and open year round from 6 a.m. to 10 p.m."),
+        ],
+        [
+            ("Sarasota County: Siesta Beach", "https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/destination-parks/siesta-beach"),
+            ("Sarasota County: beach directory", "https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches"),
+            ("Sarasota County: beach and parking hours", "https://sarasotacountyfl.qscend.com/311/knowledgebase/article/1010"),
+            ("Sarasota County: Siesta Key Beach Access 1", "https://www.sarasotacountyparks.com/Home/Components/FacilityDirectory/FacilityDirectory/519/6738"),
+        ],
+        verified_h=DEC_H, published=DEC, modified=DEC,
+        crumbs=[("/", "Home"), ("/guides/siesta-key-beach-accesses/", "Siesta Key beach accesses")],
+    )
+
+def lifeguards_winter():
+    guide(
+        "/guides/lifeguards-in-winter/",
+        "Lifeguards in Winter | %s" % BRAND,
+        "Which Florida beaches have lifeguards in winter?",
+        "Sarasota guards six beaches daily. Manatee Public Beach prints an all year clock. Fort De Soto, Sand Key and Anastasia are summer only.",
+        '''<div class="answer"><p><strong>Among the beaches in this guide, the published winter clocks sit on the Gulf between Anna Maria Island and Englewood.</strong> Sarasota County staffs six beaches seven days a week. Manatee Public Beach prints an all year schedule. Fort De Soto, Sand Key and Anastasia are summer staff on the pages we opened.</p></div>
+<p>A beach is listed as guarded only when the county or state park page says so. A page that is silent does not count. Hours are copied as printed. Staffing can change, so the stand itself is the final word on the day. We do not call any beach safe.</p>
+<h2>Sarasota: one schedule for six beaches</h2>
+<p>The county <a href="https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches" rel="nofollow noopener">beaches page</a>, opened 29 Dec 2026, says lifeguards are on duty 10 a.m. to 4:45 p.m. seven days a week at six beaches: Lido Beach, Manasota Beach Park, Nokomis Beach Park, North Jetty Park, Siesta Beach and Venice Beach. It names no season. The separate Siesta Beach page says 10 a.m. to 5 p.m., so plan on the earlier close. The same beaches page says Lido, Manasota, Nokomis, North Jetty and Venice wheelchairs are signed out at the lifeguard stations, so the clock matters even if you came for the chair.</p>
+<p><a href="/beaches/siesta-access-11/">Siesta Key Beach Access 11</a> lists a lifeguard and is not one of those six named beaches. <a href="/beaches/turtle-beach/">Turtle Beach</a> has no lifeguard in its amenity list.</p>
+<h2>Manatee: three named beaches, one printed clock</h2>
+<p>Manatee County's <a href="https://www.mymanatee.org/services-and-amenities/service-listing/service-details/find-a-lifeguarded-beach" rel="nofollow noopener">lifeguarded beach page</a> says Coquina Beach, Cortez Beach and Manatee Public Beach are the only county beaches with professional lifeguard and medical rescue services. The <a href="https://www.mymanatee.org/connect/locations/location-details/manatee-public-beach" rel="nofollow noopener">Manatee Public Beach page</a>, opened 29 Dec 2026, is the most specific: lifeguards on duty 365 days a year, 9 a.m. to 5 p.m. from Labor Day through Memorial Day and 9 a.m. to 7 p.m. from Memorial Day through Labor Day. The lifeguard page lists 9 a.m. to 5 p.m. as its hours and does not print a separate clock for Coquina or Cortez.</p>
+<h2>Summer only: Pinellas parks and Anastasia</h2>
+<p>The Pinellas parks FAQ opened 29 Dec 2026 says swimming at Fort De Soto is only permitted from the beach and that no lifeguard is on duty. A 2026 county hiring notice recruited seasonal lifeguards for Fort De Soto and Sand Key from April to September. At Anastasia State Park, the experiences page says one swimming area is monitored by a lifeguard from Memorial Day through Labor Day. Between Thanksgiving and spring break, treat those three as unguarded unless a sign that day says otherwise.</p>
+<h2>What a guard does not tell you</h2>
+<p>This page is about staffing, not water conditions. Use the flag on the stand, the <a href="/guides/red-tide/">red tide guide</a>, and the health department map. No beach here is called safe.</p>
+''' + pack_reads(
+            [
+                ("/beaches/siesta-beach/", "Siesta Beach", "On the six beach Sarasota clock. The destination page and the directory disagree on the close."),
+                ("/beaches/manatee-public-beach/", "Manatee Public Beach", "365 days a year, with a winter clock of 9 a.m. to 5 p.m."),
+                ("/beaches/fort-de-soto/", "Fort De Soto", "The parks FAQ says no lifeguard is on duty. The hiring notice was seasonal."),
+            ],
+            [
+                ("/guides/beach-flag-colors/", "Beach flag colors", "What the flag on a guarded stand means."),
+                ("/guides/best-for-kids/", "Beaches that suit kids", "A playground is not a guarded swim."),
+                ("/counties/sarasota/", "Sarasota County beaches", "The county with the longest guarded list in this guide."),
+                ("/counties/pinellas/", "Pinellas County beaches", "County parks here are not on the winter guarded list."),
+            ],
+            '<p>Guarded on the pages we opened: <a href="/beaches/siesta-beach/">Siesta</a>, <a href="/beaches/venice-beach/">Venice</a>, <a href="/beaches/manatee-public-beach/">Manatee Public</a>. Summer only: <a href="/beaches/fort-de-soto/">Fort De Soto</a>, <a href="/beaches/anastasia/">Anastasia</a>.</p>',
+            "Check another beach",
+        ),
+        [
+            ("Which Florida beaches have lifeguards in winter?", "On the agency pages we opened: six Sarasota County beaches, and Manatee Public Beach with a printed all year clock. Fort De Soto, Sand Key and Anastasia are summer staff on those pages."),
+            ("What hours are Siesta Beach lifeguards on duty?", "The Sarasota beaches page says 10 a.m. to 4:45 p.m., seven days a week, at six beaches including Siesta Beach. The Siesta destination page says 10 a.m. to 5 p.m."),
+            ("Is a beach with a lifeguard safe to swim?", "We do not call any beach safe. A guard on duty is a staffing fact. Check the flag, FWC, and the health department before you swim."),
+        ],
+        [
+            ("Sarasota County: beaches", "https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches"),
+            ("Sarasota County: Siesta Beach", "https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/destination-parks/siesta-beach"),
+            ("Manatee County: Find a Lifeguarded Beach", "https://www.mymanatee.org/services-and-amenities/service-listing/service-details/find-a-lifeguarded-beach"),
+            ("Manatee County: Manatee Public Beach", "https://www.mymanatee.org/connect/locations/location-details/manatee-public-beach"),
+            ("Pinellas County: parks FAQ", "https://pinellas.gov/parks-and-preserves-frequently-asked-questions/"),
+            ("Pinellas County: seasonal lifeguard notice", "https://pinellas.gov/news/lifeguards-needed-for-2026-beach-season/"),
+            ("Florida State Parks: Anastasia", "https://www.floridastateparks.org/parks-and-trails/anastasia-state-park/experiences-amenities"),
+        ],
+        verified_h=DEC_H, published=DEC, modified=DEC,
+        crumbs=[("/", "Home"), ("/beaches/", "Beaches"), ("/guides/lifeguards-in-winter/", "Lifeguards in winter")],
     )
 
 def guides():
@@ -796,7 +942,7 @@ def guides():
               [
                   ("/beaches/siesta-beach/", "Siesta Beach", "A large free lot, a published lifeguard window, and no pet dogs."),
                   ("/beaches/anastasia/", "Anastasia State Park", "A day use fee, a Mobi-Mat, and lifeguards only in the summer window."),
-                  ("/beaches/caspersen-beach/", "Caspersen Beach", "The vehicle lot was closed on the county page checked 20 Nov 2026."),
+                  ("/beaches/caspersen-beach/", "Caspersen Beach", "The vehicle lot was still closed on the county page checked 29 Dec 2026."),
               ],
               [
                   ("/guides/best-for-dogs/", "Beaches that allow dogs on the sand", "Only where the managing agency says the sand allows a dog."),
@@ -985,7 +1131,7 @@ def guides():
     guide("/guides/best-for-accessibility/", "Most Accessible Florida Beaches | %s" % BRAND, "Beaches with a wheelchair or an access mat",
           "Florida beaches where the park page offers a beach wheelchair, a swimming chair, or an access mat. Ask the park about availability.",
           '''<div class="answer"><p><strong>How this list is made.</strong> A beach is here when the managing agency page says it has a beach wheelchair, a swimming chair, or a mat onto the sand. We do not infer access from a paved lot alone.</p></div>
-<p>Chairs are often first come, first served, and some parks ask you to reserve. The page says where to ask. We do not publish a phone number here. Use the link on the beach page. <a href="/beaches/anastasia/">Anastasia</a> names a Mobi-Mat and elevated boardwalks, with free chairs at the beach shop or Anastasia Water Sports. <a href="/beaches/siesta-beach/">Siesta Beach</a> is the page where the county's own pages disagree on the mat. Checked 21 Nov 2026, the beaches directory says 504 feet and the Siesta destination page says 454 feet.</p>
+<p>Chairs are often first come, first served, and some parks ask you to reserve. The page says where to ask. We do not publish a phone number here. Use the link on the beach page. <a href="/beaches/anastasia/">Anastasia</a> names a Mobi-Mat and elevated boardwalks, with free chairs at the beach shop or Anastasia Water Sports. <a href="/beaches/siesta-beach/">Siesta Beach</a> is the page where the county's own pages disagree on the mat. Checked 21 Nov 2026, the beaches directory says 504 feet and the Siesta destination page says 454 feet. The same Sarasota beaches page, opened 29 Dec 2026, says Lido, Manasota, Nokomis, North Jetty and Venice wheelchairs are signed out at the lifeguard stations. <a href="/beaches/manatee-public-beach/">Manatee Public Beach</a> lists a 100 foot mat and free wheelchair rental from the staff shed near concessions.</p>
 <h2>Beaches</h2>%s%s''' % (lst(access), pack_reads(
               [
                   ("/beaches/siesta-beach/", "Siesta Beach", "Free chairs from the main pavilion. The county pages disagree on the mat length."),
@@ -1004,6 +1150,9 @@ def guides():
            ("Does a mat reach the water?", "Only if the park page describes the length or the route. On 21 Nov 2026 the Sarasota beaches directory said Siesta's mat is 504 feet and the Siesta destination page said 454 feet.")],
           access[0]["sources"][:2],
           verified_h=PARK_H)
+
+    siesta_accesses()
+    lifeguards_winter()
 
     sunset_others = [b for b in gulf if not b.get("sunset")]
     guide("/guides/best-for-sunsets/", "Best Florida Beaches for Sunsets | %s" % BRAND, "Where the sun sets over the water",
@@ -1137,6 +1286,8 @@ def home():
 <h2>Guides</h2><ul class="cols">
 <li><a href="/guides/how-to-pick-a-florida-beach/">How to pick a Florida beach</a></li>
 <li><a href="/guides/free-parking/">Free parking</a></li>
+<li><a href="/guides/lifeguards-in-winter/">Lifeguards in winter</a></li>
+<li><a href="/guides/siesta-key-beach-accesses/">Siesta Key accesses</a></li>
 <li><a href="/guides/red-tide/">Red tide history and where to check</a></li>
 <li><a href="/guides/best-shelling/">Shelling</a></li>
 <li><a href="/guides/best-for-dogs/">Dogs</a></li>
@@ -1273,6 +1424,8 @@ def extras():
              "", "## Guides",
              "- [How to pick a Florida beach](%s)" % url("/guides/how-to-pick-a-florida-beach/"),
              "- [Free parking](%s)" % url("/guides/free-parking/"),
+             "- [Lifeguards in winter](%s)" % url("/guides/lifeguards-in-winter/"),
+             "- [Siesta Key beach accesses](%s)" % url("/guides/siesta-key-beach-accesses/"),
              "- [Red tide history and where to check](%s)" % url("/guides/red-tide/"),
              "- [Shelling](%s)" % url("/guides/best-shelling/"),
              "- [Dogs](%s)" % url("/guides/best-for-dogs/"),

@@ -44,6 +44,8 @@ SRQ_GUARD_YES = "The county directory lists a lifeguard. The directory entry doe
 SRQ_GUARD_NO = "Lifeguard is not in the amenity list the county publishes for this beach. Treat the water as unguarded unless a sign on site says otherwise."
 SRQ_REST_YES = "The county directory lists a restroom."
 SRQ_REST_NO = "The county directory does not list a restroom."
+SRQ_CHAIR = "The Sarasota County beaches page, opened 29 Dec 2026, says beach wheelchairs are available at no cost, year round. Lido Beach, Manasota Beach Park, Nokomis Beach Park, North Jetty Beach Park and Venice Beach wheelchairs are signed out at the lifeguard stations. Users complete a liability form. We do not print a phone number here."
+SRQ_GUARD_CLOCK = "The county directory lists a lifeguard. The beaches page opened 29 Dec 2026 says lifeguards are on duty 10 a.m. to 4:45 p.m., seven days a week, at six beaches: Lido Beach, Manasota Beach Park, Nokomis Beach Park, North Jetty Park, Siesta Beach and Venice Beach. The directory entry itself does not print the hours."
 
 BEACHES = []
 
@@ -90,7 +92,7 @@ add(slug="siesta-beach", name="Siesta Beach", short="Siesta Beach", region="gulf
         "mid": [
             ("/guides/free-parking/", "Which beaches have free parking", "Siesta is the free lot with a space count. Fort De Soto and Anastasia are not."),
             ("/counties/sarasota/", "Sarasota County beaches", "The directory sentence that says select lots are free, and the titles that say no parking."),
-            ("/beaches/fort-de-soto/", "Fort De Soto", "The Pinellas park that prints a 6 dollar parking fee."),
+            ("/beaches/fort-de-soto/", "Fort De Soto", "The Pinellas park whose county fee page now lists 3.50 dollars an hour, capped at 12 dollars a day."),
         ],
         "end": [
             ("/beaches/anastasia/", "Anastasia State Park", "8 dollars a vehicle on the hours page checked 21 Nov 2026."),
@@ -98,7 +100,7 @@ add(slug="siesta-beach", name="Siesta Beach", short="Siesta Beach", region="gulf
             ("/guides/how-to-pick-a-florida-beach/", "How to pick a Florida beach", "A free lot still fails if you need a dog on the sand."),
             ("/beaches/turtle-beach/", "Turtle Beach", "The south end of Siesta Key, with a lot the directory does not call no parking."),
         ],
-        "compare": '<p><a href="/beaches/siesta-beach/">Siesta</a> states a free lot. <a href="/beaches/fort-de-soto/">Fort De Soto</a> states 6 dollars. <a href="/beaches/anastasia/">Anastasia</a> states 8 dollars as admission. <a href="/beaches/anclote-key/">Anclote Key</a> has no car lot.</p>',
+        "compare": '<p><a href="/beaches/siesta-beach/">Siesta</a> states a free lot. <a href="/beaches/fort-de-soto/">Fort De Soto</a> is 3.50 dollars an hour, capped at 12 dollars a day, on the county fee page opened 29 Dec 2026. <a href="/beaches/anastasia/">Anastasia</a> states 8 dollars as admission. <a href="/beaches/anclote-key/">Anclote Key</a> has no car lot.</p>',
         "compare_title": "Check another lot",
     })
 
@@ -170,9 +172,9 @@ add(slug="caspersen-beach", name="Caspersen Beach", short="Caspersen: Walk In, L
         SRQ, SRQH,
     ],
     nearby=["venice-beach", "service-club", "blind-pass", "south-brohard"],
-    verified="2026-11-20", modified="2026-11-20",
+    verified="2026-12-29", modified="2026-12-29", published="2026-11-16",
     extra_html=[
-        '<p>The practical change is the entrance, not a new amenity list. On 20 Nov 2026 the county facility page still listed beach access, bicycling, birding, a canoe or kayak launch, fishing, grills, outdoor fitness equipment, picnicking, swimming, an unpaved trail, and wildlife viewing. In the same paragraph it said the Harbor Drive access washed out during the 2024 storm season and that restrooms, vehicle parking, and the playground stay closed until repairs. Entry is from <a href="/beaches/south-brohard/">South Brohard Park</a> or the Venetian Waterway Park Trail at the City of Venice Festival Grounds. We do not print the street address or a phone number. Use the county link.</p>',
+        '<p>The practical change is the entrance, not a new amenity list. On 29 Dec 2026 the county facility page still listed beach access, bicycling, birding, a canoe or kayak launch, fishing, grills, outdoor fitness equipment, picnicking, swimming, an unpaved trail, and wildlife viewing. In the same paragraph it said the Harbor Drive access washed out during the 2024 storm season and that restrooms, vehicle parking, and the playground stay closed until repairs. The park is open to pedestrian and bicycle access with no vehicle parking. Entry is from <a href="/beaches/south-brohard/">South Brohard Park</a> or the Venetian Waterway Park Trail at the City of Venice Festival Grounds. Hours on that page are 6 a.m. to 10 p.m. We do not print the street address or a phone number. Use the county link.</p>',
         '<p>South Brohard is the car access the county names. Its directory line still lists a restroom. Caspersen\'s own restroom is the one the facility page says is closed. <a href="/beaches/venice-beach/">Venice Beach</a> is the nearby listing that includes a lifeguard. <a href="/beaches/service-club/">Service Club Park</a> is the picnic and volleyball listing, also without a lifeguard in the directory. None of those pages is a promise about the water.</p>',
         '<p>People ask Caspersen about fossil teeth. The facility page we checked does not mention teeth or shells, so this page does not either. If a later county page adds that, the shelling guide is where it would belong. The <a href="/counties/sarasota/">Sarasota County</a> hub is the rest of the directory.</p>',
     ],
@@ -191,8 +193,8 @@ add(slug="caspersen-beach", name="Caspersen Beach", short="Caspersen: Walk In, L
         "compare": '<p>Need a car and a restroom? Start at <a href="/beaches/south-brohard/">South Brohard</a>, which is the access the county names, and whose directory still lists a restroom. Need a lifeguard on the published list? <a href="/beaches/venice-beach/">Venice Beach</a> has one. Caspersen is the walk-in shore with the lot, the restrooms, and the playground closed.</p>',
     },
     faqs=[
-        ("Can I park a car at Caspersen Beach?", "Not on the facility page checked 20 Nov 2026. Vehicle parking is closed. The county says to enter on foot or by bicycle from South Brohard Park or the Venetian Waterway Park Trail."),
-        ("Are the Caspersen restrooms and playground open?", "The same page says restrooms, vehicle parking, and the playground are closed until repairs. Hours printed there are 6 a.m. to 10 p.m."),
+        ("Can I park a car at Caspersen Beach?", "Not on the facility page checked 29 Dec 2026. Vehicle parking is closed. The county says to enter on foot or by bicycle from South Brohard Park or the Venetian Waterway Park Trail."),
+        ("Are the Caspersen restrooms and playground open?", "The same page, opened 29 Dec 2026, says restrooms, vehicle parking, and the playground are closed until repairs. Hours printed there are 6 a.m. to 10 p.m."),
         ("Is there a lifeguard at Caspersen Beach?", "Lifeguard is not in the amenity list. Treat the water as unguarded unless a sign on site says otherwise."),
         ("Does the county page mention shark teeth at Caspersen?", "No. The facility page does not mention fossil teeth or shelling. This guide does not add that from a tourism site."),
     ])
@@ -305,6 +307,42 @@ acc("siesta-access-13", "Siesta Key Beach Access 13", "Siesta Access 13", PED,
     "Siesta Key Beach Access 13 is a no parking pedestrian access at the south end of the public list. The hours page includes it among the all hour pedestrian accesses.",
     "It suits a walk. Palmer Point, farther south, is the watercraft access.",
     ["palmer-point", "siesta-access-12"])
+
+SRQ_CHAIR_BEACHES = ("lido-beach", "nokomis-beach", "north-jetty", "venice-beach", "manasota-beach")
+SRQ_GUARD_BEACHES = ("lido-beach", "nokomis-beach", "north-jetty", "venice-beach", "manasota-beach")
+for _b in BEACHES:
+    if _b["slug"] in SRQ_CHAIR_BEACHES:
+        _b["chair"] = "yes"
+        _b["chair_note"] = SRQ_CHAIR
+        _b["verified"] = "2026-12-29"
+        _b["modified"] = "2026-12-29"
+    if _b["slug"] in SRQ_GUARD_BEACHES:
+        _b["guard_note"] = SRQ_GUARD_CLOCK
+
+ACCESS_NOTES = {
+    "siesta-access-1": "The county directory lists Siesta Key Beach Access 1 with beach access, birding, dog friendly with a leash required, swimming, and wildlife viewing. Hours on the facility page are 6 a.m. to 10 p.m. We do not print the street address. Use the county link.",
+    "siesta-access-3": "The county directory titles Siesta Key Beach Access 3 as no parking, pedestrian access only. Amenities listed are beach access, birding, swimming, and wildlife viewing.",
+    "siesta-access-3b": "The county directory titles Siesta Key Beach Access 3B as no parking, pedestrian access only. Amenities listed are beach access, birding, and swimming.",
+    "siesta-access-4": "The county directory lists Siesta Key Beach Access 4 with beach access, birding, swimming, an unpaved trail, and wildlife viewing. The title does not say no parking, and it does not print a space count.",
+    "siesta-access-5": "The county directory lists Siesta Key Beach Access 5 with beach access, birding, swimming, an unpaved trail, and wildlife viewing.",
+    "siesta-access-7": "The county directory lists Siesta Key Beach Access 7 with beach access, birding, swimming, an unpaved trail, and wildlife viewing.",
+    "siesta-access-8": "The county directory lists Siesta Key Beach Access 8 with beach access, birding, swimming, an unpaved trail, and wildlife viewing.",
+    "siesta-access-9": "The county directory lists Siesta Key Beach Access 9 with beach access, birding, swimming, an unpaved trail, and wildlife viewing.",
+    "siesta-access-10": "The county directory titles Siesta Key Beach Access 10 as no parking, pedestrian access only. Amenities listed are beach access, birding, swimming, an unpaved trail, and wildlife viewing.",
+    "siesta-access-11": "The county directory titles Siesta Key Beach Access 11 as no parking, pedestrian access only. Amenities listed are beach access, birding, a lifeguard, swimming, an unpaved trail, and wildlife viewing. The six beach lifeguard clock on the beaches page does not name Access 11.",
+    "siesta-access-12": "The county directory lists Siesta Key Beach Access 12 with beach access, birding, swimming, an unpaved trail, and wildlife viewing. The title does not say no parking, and it does not print a space count.",
+    "siesta-access-13": "The county directory titles Siesta Key Beach Access 13 as no parking, pedestrian access only. Amenities listed are beach access, birding, swimming, an unpaved trail, and wildlife viewing.",
+}
+for _b in BEACHES:
+    note = ACCESS_NOTES.get(_b["slug"])
+    if not note:
+        continue
+    _b.setdefault("extra_html", [])
+    _b["extra_html"] = list(_b.get("extra_html") or []) + [
+        "<p>%s Rechecked against the <a href=\"https://www.sarasotacountyparks.com/parks-and-facilities/discover-a-park/type-of-park/beaches\" rel=\"nofollow noopener\">Sarasota County beach directory</a> on 29 Dec 2026. The numbered accesses are compared on the <a href=\"/guides/siesta-key-beach-accesses/\">Siesta Key beach accesses</a> guide.</p>" % note
+    ]
+    _b["verified"] = "2026-12-29"
+    _b["modified"] = "2026-12-29"
 
 # --- Manatee, Pinellas, islands ---
 add(slug="coquina-beach", name="Coquina Beach", short="Coquina Beach", region="gulf", county="manatee", county_name="Manatee County",
