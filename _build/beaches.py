@@ -38,6 +38,7 @@ NOFILL = "The page does not say what time the lot fills."
 NOCHAIR = "The page we checked does not list a beach wheelchair."
 NOMAT = "The page we checked does not list an access mat."
 NOSHELL = "The page we checked does not describe shelling."
+NOSHOWER = "The page we checked does not list outdoor showers."
 SRQ_DOG_QUIET = "The county directory does not mark this beach dog friendly. The Siesta Beach page allows only service animals on that beach. Confirm this beach on the county dog page before you bring a pet."
 SRQ_PARK = "Sarasota County says its beach parking lots are open 6 a.m. to 10 p.m. unless a sign says otherwise, and that overnight parking is not allowed. This directory entry does not state a fee or a space count."
 SRQ_GUARD_YES = "The county directory lists a lifeguard. The directory entry does not print the hours."
@@ -55,6 +56,8 @@ def add(**k):
     k.setdefault("faqs", None)
     k.setdefault("snorkel", "no")
     k.setdefault("snorkel_note", "")
+    k.setdefault("shower", "unstated")
+    k.setdefault("shower_note", NOSHOWER)
     BEACHES.append(k)
 
 def srq(slug, name, short, place, rest, guard, dogs, dogs_note, parking, fills, angle, who, nearby, kids=False, extra=None, sources=None, shell_note=NOSHELL, shell="unstated"):
@@ -324,3 +327,4 @@ add(slug="coquina-beach", name="Coquina Beach", short="Coquina Beach", region="g
     nearby=["manatee-public-beach", "cortez-beach", "egmont-key"])
 
 import more_beaches  # noqa: E402  (registers the rest of the beaches)
+import enrich  # noqa: E402  (shower field + thin-page substance)
