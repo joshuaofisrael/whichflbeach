@@ -1,29 +1,8 @@
 # Pages with under ~150 words of page-specific text (5-gram uniqueness vs the rest of the site),
 # set to noindex,follow and kept out of the sitemap for AdSense low-value-content review (20 Nov 2026).
 # Remove a path from this list once the page has real, unique substance.
-beaches/blind-pass
-beaches/lido-beach
-beaches/manasota-beach
-beaches/nokomis-beach
-beaches/north-brohard
-beaches/north-jetty
-beaches/palmer-point
-beaches/service-club
-beaches/siesta-access-10
-beaches/siesta-access-12
-beaches/siesta-access-13
-beaches/siesta-access-3
-beaches/siesta-access-3b
-beaches/siesta-access-4
-beaches/siesta-access-5
-beaches/siesta-access-7
-beaches/siesta-access-8
-beaches/siesta-access-9
-beaches/south-brohard
-beaches/south-lido
-beaches/turtle-beach
-beaches/turtle-campground
-beaches/venice-beach
+# 31 Dec 2026: Sarasota directory beach stubs deepened with unique fact-block prose; removed from this list.
+# Remaining thin county hubs still need county-specific substance beyond the card list.
 counties/bay
 counties/broward
 counties/charlotte

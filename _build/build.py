@@ -133,6 +133,9 @@ RUN_H = "20 Nov 2026"
 # 21 Nov 2026 recheck. Do not point older guides at this date.
 PARK = "2026-11-21"
 PARK_H = "21 Nov 2026"
+# 31 Dec 2026: fact-block showers + county best-for attribute pages.
+DEPTH = "2026-12-31"
+DEPTH_H = "31 Dec 2026"
 # Explicit lastmod (and first-publish when the second value is set) for hubs that changed
 # after the site-wide PUBLISHED date. Unlisted hubs keep PUBLISHED.
 HUB_DATES = {
@@ -151,6 +154,7 @@ HUB_DATES = {
     "/counties/pasco/": (None, "2026-11-21"),
     "/counties/st-johns/": (None, "2026-11-20"),
     "/about/": (None, "2026-11-19"),
+    "/methodology/": (None, "2026-12-31"),
     "/guides/free-parking/": ("2026-11-21", "2026-11-21"),
     "/guides/best-for-dogs/": (None, "2026-11-19"),
     "/guides/best-for-snorkeling/": ("2026-11-19", "2026-11-19"),
@@ -349,16 +353,19 @@ def yn(v, yes="Yes, on the managing agency page", no="No, on the managing agency
             "designated": "Only in a designated area the page describes", "unstated": other}.get(v, other)
 
 def fact_table(b):
+    # Consistent evergreen fact block (whichcabin-style at-a-glance). Omit nothing as a row;
+    # when the agency page is silent the cell says so. Order matches planning questions.
     rows = [
         ("Managed by", b["manager"]),
         ("Place", b["place"] + ", " + b["county_name"]),
         ("Open water", {"gulf": "Gulf", "atlantic": "Atlantic", "bay": "Bay or Intracoastal", "both": "Gulf and Atlantic"}[b["water"]]),
-        ("Parking", b["parking"]),
+        ("Parking cost and hours", b["parking"]),
         ("When the lot fills", b["fills"]),
-        ("Shelling", b["shell_note"]),
         ("Dogs", b["dogs_note"]),
-        ("Lifeguards", b["guard_note"]),
+        ("Shelling", b["shell_note"]),
         ("Restrooms", b["rest_note"]),
+        ("Showers", b.get("shower_note") or "The page we checked does not list outdoor showers."),
+        ("Lifeguards", b["guard_note"]),
         ("Beach wheelchair", b["chair_note"]),
         ("Access mat", b["mat_note"]),
     ]
@@ -390,6 +397,18 @@ def red_blurb(b):
              "bay": "This is a bay or Intracoastal shore. FWC says Florida red tide can enter bays and estuaries, and that Karenia brevis does not persist in freshwater."}[b["water"]]
     return ("<h2>Red tide and water quality</h2><p>%s We do not post this week's conditions. FWC updates a daily sample map and a status report, and it points readers to the Mote beach conditions reports. The Florida Department of Health posts bacteria results and advisories on its Healthy Beaches map. Read those before you swim, and read the longer background on our <a href=\"/guides/red-tide/\">red tide guide</a>.</p>" % E(coast))
 
+def county_has_attr(county, attr):
+    bs = [x for x in BEACHES if x["county"] == county]
+    if attr == "shelling":
+        return any(x.get("shell") == "yes" for x in bs)
+    if attr == "dogs":
+        return any(x.get("dogs") in ("yes", "designated") for x in bs)
+    if attr == "families":
+        return any(x.get("kids") for x in bs)
+    if attr == "snorkeling":
+        return any(x.get("snorkel") == "yes" for x in bs)
+    return False
+
 def related(b):
     bits = ['<a href="/beaches/">All beaches</a>',
             '<a href="/counties/%s/">%s beaches</a>' % (b["county"], E(b["county_name"])),
@@ -399,16 +418,24 @@ def related(b):
         bits.append('<a href="%s">%s</a>' % (bpath(n), E(n["name"])))
     if b["shell"] == "yes":
         bits.append('<a href="/guides/best-shelling/">Beaches where shelling is described</a>')
+        if county_has_attr(b["county"], "shelling"):
+            bits.append('<a href="/counties/%s/best-for-shelling/">Best for shelling in %s</a>' % (b["county"], E(b["county_name"])))
     if b["dogs"] in ("yes", "designated"):
         bits.append('<a href="/guides/best-for-dogs/">Beaches that allow dogs</a>')
+        if county_has_attr(b["county"], "dogs"):
+            bits.append('<a href="/counties/%s/best-for-dogs/">Best for dogs in %s</a>' % (b["county"], E(b["county_name"])))
     if b["kids"]:
         bits.append('<a href="/guides/best-for-kids/">Beaches that suit kids</a>')
+        if county_has_attr(b["county"], "families"):
+            bits.append('<a href="/counties/%s/best-for-families/">Best for families in %s</a>' % (b["county"], E(b["county_name"])))
     if b["chair"] == "yes" or b["mat"] == "yes":
         bits.append('<a href="/guides/best-for-accessibility/">Beaches with a wheelchair or mat</a>')
     if b["water"] == "gulf" or b.get("sunset"):
         bits.append('<a href="/guides/best-for-sunsets/">Sunset direction</a>')
     if b.get("snorkel") == "yes":
         bits.append('<a href="/guides/best-for-snorkeling/">Shore snorkeling beaches</a>')
+        if county_has_attr(b["county"], "snorkeling"):
+            bits.append('<a href="/counties/%s/best-for-snorkeling/">Best for snorkeling in %s</a>' % (b["county"], E(b["county_name"])))
     bits.append('<a href="/guides/how-to-pick-a-florida-beach/">How to pick a Florida beach</a>')
     return "<p>" + " · ".join(bits) + "</p>"
 
@@ -450,7 +477,7 @@ def beach_page(b):
 {tags(b)}
 <div class="answer"><p><strong>Quick read.</strong> {E(b["who"])}</p></div>
 {paras}
-<h2>What the managing agency publishes</h2>
+<h2>At a glance</h2>
 {fact_table(b)}
 <p class="note">Fees and hours change. If a dollar amount or a clock time is not in the table, the page we checked did not state it. Confirm on the linked agency page before you go.</p>{mid_html}
 {red_blurb(b)}
@@ -636,19 +663,167 @@ def pick_links(bs, region):
         '<a href="/guides/how-to-pick-a-florida-beach/">How to pick</a>',
         '<a href="/guides/red-tide/">Red tide</a>',
     ]
+    county = bs[0]["county"] if bs else None
     if any(b["shell"] == "yes" for b in bs):
         bits.append('<a href="/guides/best-shelling/">Beaches where shelling is described</a>')
+        if county and county_has_attr(county, "shelling"):
+            bits.append('<a href="/counties/%s/best-for-shelling/">Best for shelling here</a>' % county)
     if any(b["dogs"] in ("yes", "designated") for b in bs):
         bits.append('<a href="/guides/best-for-dogs/">Beaches that allow dogs</a>')
+        if county and county_has_attr(county, "dogs"):
+            bits.append('<a href="/counties/%s/best-for-dogs/">Best for dogs here</a>' % county)
     if any(b["kids"] for b in bs):
         bits.append('<a href="/guides/best-for-kids/">Beaches that suit kids</a>')
+        if county and county_has_attr(county, "families"):
+            bits.append('<a href="/counties/%s/best-for-families/">Best for families here</a>' % county)
     if any(b["chair"] == "yes" or b["mat"] == "yes" for b in bs):
         bits.append('<a href="/guides/best-for-accessibility/">Beaches with a wheelchair or mat</a>')
     if any(b["water"] == "gulf" or b.get("sunset") for b in bs):
         bits.append('<a href="/guides/best-for-sunsets/">Sunset direction</a>')
     if any(b.get("snorkel") == "yes" for b in bs):
         bits.append('<a href="/guides/best-for-snorkeling/">Shore snorkeling</a>')
+        if county and county_has_attr(county, "snorkeling"):
+            bits.append('<a href="/counties/%s/best-for-snorkeling/">Best for snorkeling here</a>' % county)
     return "<p>%s</p>" % " · ".join(bits)
+
+
+NOSHOWER_TXT = "The page we checked does not list outdoor showers."
+
+COUNTY_ATTRS = (
+    # slug, label, title noun, filter, statewide guide, how-made sentence
+    ("shelling", "shelling", "shelling",
+     lambda b: b.get("shell") == "yes",
+     "/guides/best-shelling/",
+     "A beach is here only when that county or state park page mentions shells, shelling, or beachcombing."),
+    ("dogs", "dogs", "dogs",
+     lambda b: b.get("dogs") in ("yes", "designated"),
+     "/guides/best-for-dogs/",
+     "A beach is here only when the managing agency says dogs may use the sand or a named pet beach."),
+    ("families", "families", "families",
+     lambda b: bool(b.get("kids")),
+     "/guides/best-for-kids/",
+     "A beach is here when the agency page lists a playground, staffed lifeguards, or a protected spot it describes for children."),
+    ("snorkeling", "snorkeling", "snorkeling",
+     lambda b: b.get("snorkel") == "yes",
+     "/guides/best-for-snorkeling/",
+     "A beach is here only when the managing agency page describes snorkeling from shore or nearshore from that beach."),
+)
+
+
+def county_best_pages():
+    """Evergreen 'best beach for [attr] in [county]' pages from the fact table.
+
+    Uses the which* rebrand H1 pattern that works on top sites (Which cabin / Which beach for …).
+    Generated only when the county has at least one qualifying beach. No invented rankings.
+    """
+    for key, name in sorted(COUNTIES.items(), key=lambda kv: kv[1]):
+        county_bs = [b for b in BEACHES if b["county"] == key]
+        if not county_bs:
+            continue
+        region = county_bs[0]["region"]
+        for attr, label, noun, fn, statewide, how in COUNTY_ATTRS:
+            hits = [b for b in county_bs if fn(b)]
+            if not hits:
+                continue
+            path = "/counties/%s/best-for-%s/" % (key, attr)
+            HUB_DATES[path] = (DEPTH, DEPTH)
+            h1 = "Which beach for %s in %s?" % (noun, name)
+            title = "Best Beach for %s in %s | %s" % (noun.title(), name, BRAND)
+            if len(title) >= 60:
+                title = "Best for %s in %s | %s" % (noun.title(), name, BRAND)
+            if len(title) >= 60:
+                title = "%s %s | %s" % (name, noun.title(), BRAND)
+            desc = clip(
+                "%s beaches whose park page supports %s, with parking, dogs, showers, lifeguards and access from the fact table."
+                % (name, noun)
+            )
+            def clip_cell(text, n):
+                text = re.sub(r"\s+", " ", text).strip()
+                if len(text) <= n:
+                    return text
+                cut = text[:n].rsplit(" ", 1)[0].rstrip(",;:")
+                return cut + "."
+
+            rows = []
+            for b in hits:
+                rows.append(
+                    "<tr><td><a href=\"%s\">%s</a></td><td>%s</td><td>%s</td><td>%s</td></tr>"
+                    % (
+                        bpath(b),
+                        E(b["name"]),
+                        E(clip_cell(b["parking"], 180)),
+                        E(clip_cell(b["dogs_note"], 140)),
+                        E(clip_cell(b.get("shower_note") or NOSHOWER_TXT, 120)),
+                    )
+                )
+            table = (
+                '<div class="tablewrap"><table class="list"><thead><tr>'
+                "<th>Beach</th><th>Parking cost and hours</th><th>Dogs</th><th>Showers</th>"
+                "</tr></thead><tbody>%s</tbody></table></div>" % "".join(rows)
+            )
+            card_bits = []
+            for b in hits:
+                if attr == "shelling":
+                    detail = b["shell_note"]
+                elif attr == "dogs":
+                    detail = b["dogs_note"]
+                elif attr == "snorkeling":
+                    detail = b.get("snorkel_note") or b["who"]
+                else:
+                    detail = b["who"]
+                card_bits.append(
+                    '<li class="card"><h3><a href="%s">%s</a></h3><p>%s</p><p>%s</p><p>%s</p></li>'
+                    % (bpath(b), E(b["name"]), E(b["angle"]), E(b["guard_note"]), E(detail))
+                )
+            cards = "".join(card_bits)
+            other_attrs = []
+            for a2, lab2, _, _, _, _ in COUNTY_ATTRS:
+                if a2 == attr:
+                    continue
+                if county_has_attr(key, a2):
+                    other_attrs.append(
+                        '<a href="/counties/%s/best-for-%s/">Best for %s in %s</a>'
+                        % (key, a2, lab2, E(name))
+                    )
+            other_html = ("<p>" + " · ".join(other_attrs) + "</p>") if other_attrs else ""
+            beach_word = "beach" if len(hits) == 1 else "beaches"
+            faqs = [
+                ("What is the best beach for %s in %s?" % (noun, name),
+                 "There is no single ranked winner. The %d %s below are the ones whose managing agency page supports %s. Open each fact table for parking, dogs, showers, lifeguards and access, then confirm on the agency link."
+                 % (len(hits), beach_word, noun)),
+                ("Where do these %s facts come from?" % noun,
+                 "From the same county, city, or Florida State Parks pages cited on each beach page. If the agency page is silent, the beach is not on this shortlist."),
+                ("Is this list statewide?",
+                 "No. This page is only %s. Use the statewide %s guide for every county in this site." % (name, label)),
+            ]
+            sources = []
+            seen = set()
+            for b in hits:
+                for s in b["sources"]:
+                    if s[1] not in seen:
+                        seen.add(s[1])
+                        sources.append(s)
+            body = f'''<article class="prose wide"><h1>{E(h1)}</h1>{byline(DEPTH_H)}
+<div class="answer"><p><strong>How this list is made.</strong> {E(how)} We do not invent a ranking. Each row is a planning shortlist drawn from the beach fact table.</p></div>
+<p>{E(name)} has {len(hits)} {beach_word} in this guide that clear that bar. Compare parking, dogs, showers, lifeguards and access below, then open the beach page and the agency link before you go.</p>
+<h2>At a glance</h2>
+{table}
+<p class="note">Checked {DEPTH_H} against the same sources as the beach pages. Fees and hours change. Silence on the agency page stays silence here.</p>
+<h2>Beaches</h2>
+<ul class="cards">{cards}</ul>
+{other_html}
+<p><a href="/counties/{key}/">{E(name)} beaches</a> · <a href="{statewide}">Statewide {E(label)} guide</a> · <a href="/guides/how-to-pick-a-florida-beach/">How to pick</a> · <a href="/beaches/">All beaches</a></p>
+{faq_html(faqs)}
+<section class="sources" aria-labelledby="src-h"><h2 id="src-h">Sources</h2>
+{src_list(sources[:8] + [FWC_FAQ, FDOH])}
+<p class="note">Retrieved {DEPTH_H}. Which FL Beach is not the park manager.</p></section>
+</article>'''
+            write(path, page(
+                path, title, desc, body,
+                [article_ld(h1, path, published=DEPTH, modified=DEPTH), faq_ld(faqs)],
+                [("/", "Home"), ("/counties/%s/" % key, name), (path, "Best for %s" % noun)],
+                og_type="article", lastmod=DEPTH,
+            ))
 
 PARKING_PHOTO = "assets/images/guides/beach-access-parking-dunes.png"
 
@@ -1172,7 +1347,8 @@ def about_legal():
     simple("/methodology/", "Sources and Methods | %s" % BRAND, "Where Which FL Beach facts come from, and what we leave out when a park page is silent.", "Sources and methods", f'''
 {byline()}
 <h2>Managing agencies</h2><p>Beach facts come from the county or city parks page, or from the Florida State Parks experiences and amenities page for that park. The link is on the beach page. We checked those pages on {PUBLISHED_H}.</p>
-<h2>What we copy into the table</h2><p>Parking, including a price only when the page states one. Whether the agency says the lot fills. Shelling only when the page mentions shells or beachcombing. Dog rules in the words the page supports. Lifeguards only when the page says they are on duty or that they are not provided. Restrooms, beach wheelchairs and access mats the same way. If the page is silent, the table says so.</p>
+<h2>What we copy into the table</h2><p>Parking cost and hours, including a price only when the page states one. Whether the agency says the lot fills. Dog rules in the words the page supports. Shelling only when the page mentions shells or beachcombing. Restrooms and outdoor showers the same way. Lifeguards only when the page says they are on duty or that they are not provided. Beach wheelchairs and access mats the same way. If the page is silent, the table says so.</p>
+<h2>County shortlists</h2><p>When a county has at least one beach whose agency page supports shelling, dogs, families, or shore snorkeling, we also build a "best beach for [constraint] in [county]" page from that same fact table. Those pages do not invent a ranking. The statewide guides remain the cross-county filters.</p>
 <h2>What we never freeze</h2><p>Current red tide cell counts, current bacteria advisories, and temporary closures. FWC and the Florida Department of Health publish those. Our <a href="/guides/red-tide/">red tide guide</a> explains the history and the links.</p>
 <h2>Shells and health</h2><p>Shell rules follow the FWC recreational sea shell page. Health warnings about red tide are attributed to FWC or the health department. They are not medical advice from this site.</p>
 <h2>Our read of who a beach suits</h2><p>The "who it suits" line is our planning note from the published facts. It is labeled that way. It is not a rule of the park.</p>
@@ -1289,6 +1465,9 @@ def extras():
     for k, n in sorted(COUNTIES.items(), key=lambda kv: kv[1]):
         if any(b["county"] == k for b in BEACHES):
             lines.append("- [%s](%s)" % (n, url("/counties/%s/" % k)))
+            for attr, label, _, _, _, _ in COUNTY_ATTRS:
+                if county_has_attr(k, attr):
+                    lines.append("  - [Best for %s in %s](%s)" % (label, n, url("/counties/%s/best-for-%s/" % (k, attr))))
     lines += ["", "## Beaches"]
     for b in BEACHES:
         lines.append("- [%s](%s) (%s, %s)" % (b["name"], url(bpath(b)), b["county_name"], REGIONS[b["region"]]["name"]))
@@ -1323,7 +1502,7 @@ def main():
             raise SystemExit("bad region or county on %s" % b["slug"])
     for b in BEACHES:
         beach_page(b)
-    beaches_index(); region_pages(); county_pages(); guides(); home(); about_legal(); not_found(); extras()
+    beaches_index(); region_pages(); county_pages(); county_best_pages(); guides(); home(); about_legal(); not_found(); extras()
     if LAUNCH and not GA4_ID:
         print("WARNING: GA4_ID is empty. check.py --launch fails until you set a G- measurement ID.")
     print(len(BEACHES), "beaches", len(PAGES), "sitemap urls", "LAUNCH" if LAUNCH else "PREVIEW")
