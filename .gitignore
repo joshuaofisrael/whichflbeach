@@ -1,3 +1,9 @@
 __pycache__/
 *.pyc
 .DS_Store
+node_modules/
+package-lock.json
+package.json
+_build/tests/consent_results.json
+_build/tests/a11y_results.json
+_build/tests/legal_pages_results.json

@@ -29,6 +29,10 @@ footer.site{background:var(--navy);color:#eef3f6;padding:1.5rem 0;margin-top:2re
 .consent button{font:inherit;font-weight:800;border:2px solid var(--navy);border-radius:8px;padding:.4rem .75rem;cursor:pointer}
 .consent .accept{background:var(--sun);color:var(--navy)}.consent .reject{background:#fff;color:var(--navy)}
 @media (max-width:560px){.consent{left:1rem;right:1rem;max-width:none}}
+.conditions-status{margin:1.6rem 0;padding:1rem;border:2px solid var(--navy);border-radius:10px;background:#fff}
+.conditions-status .cond-warn{margin:.4rem 0 0.8rem}
+.conditions-table th{width:28%}
+.conditions-status h3{margin-top:1rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .nextreads{margin:1.6rem 0 0;padding:1rem 0 0;border-top:1px solid var(--line)}
 .nextread-list{list-style:none;padding:0;margin:.6rem 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
