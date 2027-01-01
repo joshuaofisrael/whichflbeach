@@ -35,8 +35,14 @@ FWC_TOOLS = ("FWC: Tools for tracking red tides", "https://myfwc.com/research/re
 MOTE = ("Mote Marine Laboratory: Beach Conditions Reporting System (linked from FWC)", "https://visitbeaches.org/")
 FDOH = ("Florida Department of Health: beach water quality", "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/water-quality/beach-water-quality/")
 FDOH_MAP = ("Florida Department of Health: Healthy Beaches map", "https://fdoh.maps.arcgis.com/apps/instant/nearby/index.html?appid=7106a20597de4bff98cc5ebc7f932047")
+NWS_RIP = ("NWS: Rip current safety and forecasts", "https://www.weather.gov/safety/ripcurrent")
+NWS_BEACH = ("NWS: Beach and surf hazards", "https://www.weather.gov/beach")
 FWC_SHELLS = ("FWC: recreational sea shell collecting", "https://myfwc.com/fishing/saltwater/recreational/sea-shells/")
-LIVE = [FWC_STATUS, FWC_MAP, FWC_TOOLS, MOTE, FDOH, FDOH_MAP]
+LIVE = [FWC_STATUS, FWC_MAP, FWC_TOOLS, MOTE, FDOH, FDOH_MAP, NWS_RIP, NWS_BEACH]
+# LEGAL_HOLD: browser-fetched live readings (open PR #15 /today/) stay off until safety wording is reviewed.
+LEGAL_HOLD_LIVE_CONDITIONS = True
+GATE_DATE = "2027-01-01"
+GATE_DATE_H = "1 Jan 2027"
 
 def url(path):
     return BASE + path.lstrip("/")
@@ -64,8 +70,8 @@ LOGO = '<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" focus
 NAV = [("/", "Home"), ("/beaches/", "Beaches"), ("/regions/", "Regions"), ("/guides/best-shelling/", "Shelling"), ("/guides/how-to-pick-a-florida-beach/", "How to pick")]
 
 def analytics_tags():
-    # Preview stays free of the beacon and of Google. Launch adds both.
-    # gtag.js is not requested until consent.js calls loadGA4 after Accept.
+    # Preview stays free of the beacon and of Google. Launch adds both loaders.
+    # gtag.js and the Cloudflare beacon are not requested until consent.js Accept.
     if not LAUNCH:
         return "<!-- cf-beacon: added by the launch flag -->"
     ga = """<script>
@@ -84,6 +90,10 @@ gtag('consent', 'default', {
 gtag('set', 'ads_data_redaction', true);
 gtag('set', 'url_passthrough', true);
 window.GA4_ID = %s;
+window.CF_BEACON_TOKEN = %s;
+window.cleanPageLocation = function(){
+  try { return location.origin + location.pathname; } catch (e) { return undefined; }
+};
 window.loadGA4 = function(){
   if(!window.GA4_ID || window.__ga4Loaded) return;
   window.__ga4Loaded = true;
@@ -98,10 +108,27 @@ window.loadGA4 = function(){
     'ad_user_data': 'denied',
     'ad_personalization': 'denied'
   });
-  gtag('config', window.GA4_ID);
+  gtag('config', window.GA4_ID, {
+    'anonymize_ip': true,
+    'page_location': window.cleanPageLocation(),
+    'page_referrer': document.referrer ? (document.referrer.split('?')[0]) : undefined
+  });
+};
+window.loadCFBeacon = function(){
+  if(!window.CF_BEACON_TOKEN || window.__cfBeaconLoaded) return;
+  window.__cfBeaconLoaded = true;
+  var s = document.createElement('script');
+  s.defer = true;
+  s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  s.setAttribute('data-cf-beacon', JSON.stringify({token: window.CF_BEACON_TOKEN}));
+  document.head.appendChild(s);
 };
 window.setGA4Consent = function(granted){
-  if(granted){ window.loadGA4(); return; }
+  if(granted){
+    window.loadGA4();
+    window.loadCFBeacon();
+    return;
+  }
   if(window.__ga4Loaded){
     gtag('consent', 'update', {
       'analytics_storage': 'denied',
@@ -112,9 +139,10 @@ window.setGA4Consent = function(granted){
   }
 };
 </script>
-<script src="/assets/consent.js?v=1" defer></script>
-""" % json.dumps(GA4_ID)
-    beacon = ("<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{\"token\": \"%s\"}'></script><!-- End Cloudflare Web Analytics -->" % CF_BEACON_TOKEN)
+<script src="/assets/consent.js?v=2" defer></script>
+""" % (json.dumps(GA4_ID), json.dumps(CF_BEACON_TOKEN))
+    # Token kept in page JS; script URL is only fetched after Accept (see consent.js).
+    beacon = "<!-- Cloudflare Web Analytics gated behind consent; token %s -->" % CF_BEACON_TOKEN
     return ga + beacon
 
 MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -162,9 +190,11 @@ HUB_DATES = {
     "/guides/red-tide/": (None, "2026-11-20"),
     "/guides/beach-flag-colors/": ("2026-11-20", "2026-11-20"),
     "/": (None, "2026-11-20"),
-    "/privacy/": (None, "2026-11-19"),
-    "/ad-disclosure/": (None, "2026-11-19"),
-    "/image-policy/": (None, "2026-11-19"),
+    "/privacy/": (None, GATE_DATE),
+    "/ad-disclosure/": (None, GATE_DATE),
+    "/disclaimer/": (None, GATE_DATE),
+    "/image-policy/": (None, GATE_DATE),
+    "/today/": (GATE_DATE, GATE_DATE),
     "/regions/keys/": (None, "2026-11-19"),
     "/counties/monroe/": (None, "2026-11-19"),
     "/counties/st-lucie/": (None, "2026-11-19"),
@@ -236,11 +266,11 @@ def page(path, title, desc, body, jsonld=None, crumbs=None, noindex=False, legal
 <meta name="robots" content="{robots}">
 {adsense}
 <meta property="og:type" content="{E(og_type)}"><meta property="og:site_name" content="{BRAND}"><meta property="og:locale" content="en_US"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{canon}"><meta property="og:image" content="{url('/og.png')}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title)}"><meta name="twitter:description" content="{E(desc)}"><meta name="twitter:image" content="{url('/og.png')}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=3">{ldh}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=5">{ldh}
 </head><body><a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="/">{LOGO}<span>{BRAND}</span></a><nav class="main" aria-label="Main">{nav}</nav></div></header>
 <main id="main" class="wrap">{bc}{body}</main>
-<footer class="site"><div class="wrap"><p class="fbrand"><strong>{BRAND}</strong> helps you pick a Florida beach from facts published by county and city parks, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, and the Florida Department of Health. We do not post live water conditions. Read the managing agency page before you go.</p>
+<footer class="site"><div class="wrap"><p class="fbrand"><strong>{BRAND}</strong> helps you pick a Florida beach from facts published by county and city parks, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, and the Florida Department of Health. Live water quality, flags, rip currents, and red tide on this site are marked Unknown unless a dated official source is shown. Conditions change. Obey lifeguard flags and local authority advisories. Read the managing agency page before you go.</p>
 <p class="flinks"><a href="/about/">About</a> | <a href="/contact/">Contact</a> | <a href="/privacy/">Privacy</a> | <a href="/terms/">Terms of use</a> | <a href="/disclaimer/">Disclaimer</a> | <a href="/copyright/">Copyright and DMCA</a> | <a href="/ad-disclosure/">Advertising disclosure</a> | <a href="/image-policy/">Image policy</a> | <a href="/methodology/">Sources and methods</a>{cookie}</p>
 {legal_line}</div></footer>
 <script src="/assets/site.js?v=1" defer></script>{tags}
@@ -282,7 +312,7 @@ def next_reads(items, heading="Related reads", heading_id="next-h", hid=None):
     for href, title, blurb in items:
         lis.append(
             '<li class="nextread">'
-            '<a class="nextread-thumb" href="/image-policy/">'
+            '<a class="nextread-thumb" href="/image-policy/" aria-label="Image policy for related thumbnail">'
             '<img src="/og.png" alt="" width="320" height="168" loading="lazy">'
             '</a>'
             '<div class="nextread-body">'
@@ -383,12 +413,53 @@ def tags(b):
         t.append("Shore snorkeling")
     return '<p class="tags">' + "".join('<span class="tag">%s</span>' % E(x) for x in t) + "</p>" if t else ""
 
+def conditions_status_panel(context_note=None):
+    """Fail-closed live status block. Missing or stale readings stay Unknown. Never implies safe swimming."""
+    note = context_note or "This page does not retrieve a live reading for these rows."
+    rows = [
+        ("Water quality (bacteria)", "Unknown", "Not retrieved on this page. Open the Florida Department of Health Healthy Beaches map."),
+        ("Beach warning flags", "Unknown", "Not retrieved on this page. Read the flag at the beach and the managing agency page. A green or low-hazard flag is not permission to swim."),
+        ("Rip current outlook", "Unknown", "Not retrieved on this page. Open the National Weather Service rip current forecasts."),
+        ("Red tide", "Unknown", "Not retrieved on this page. Open the FWC current status page and daily sample map."),
+    ]
+    body = "".join(
+        '<tr><th scope="row">%s</th><td><strong>Unknown</strong></td><td>%s</td></tr>' % (E(label), E(detail))
+        for label, _status, detail in rows
+    )
+    links = "".join("<li>%s</li>" % link(p) for p in [FDOH_MAP, FDOH, NWS_RIP, NWS_BEACH, FWC_STATUS, FWC_MAP, MOTE])
+    return (
+        '<section class="conditions-status" id="conditions-status" aria-labelledby="cond-status-h">'
+        '<h2 id="cond-status-h">Live beach status</h2>'
+        '<p class="cond-warn"><strong>This is not a swimming clearance.</strong> '
+        'Which FL Beach does not say a beach is safe to enter. Conditions change after a page loads. '
+        'Obey lifeguard flags and local authority advisories. When a reading is missing or stale, the row stays '
+        '<strong>Unknown</strong> (fail closed).</p>'
+        '<p class="note">%s Source links and the page-check time are below. Timestamp for these rows: Unknown / not retrieved (%s).</p>'
+        '<div class="tablewrap"><table class="stats conditions-table">'
+        '<thead><tr><th scope="col">Status type</th><th scope="col">Status</th><th scope="col">Source note</th></tr></thead>'
+        '<tbody>%s</tbody></table></div>'
+        '<h3>Official sources</h3><ul>%s</ul>'
+        '<p class="note">Also see the <a href="/guides/beach-flag-colors/">flag color guide</a>, '
+        'the <a href="/guides/red-tide/">red tide guide</a>, and the sitewide note on <a href="/today/">/today/</a>.</p>'
+        '</section>'
+    ) % (E(note), GATE_DATE_H, body, links)
+
 def red_blurb(b):
     coast = {"gulf": "This beach is on the Gulf, the coast where FWC says Florida red tides were documented in the 1840s and where blooms most often form in late summer and early fall.",
              "atlantic": "This beach is on the Atlantic. FWC says some Gulf blooms have been carried by the Gulf Stream into the Atlantic, as far as Delaware, so an east coast beach is not automatically clear.",
              "both": "This shore sits between the Gulf and the Atlantic. FWC reports the two coasts separately, so match the sample to this county rather than to a statewide headline.",
              "bay": "This is a bay or Intracoastal shore. FWC says Florida red tide can enter bays and estuaries, and that Karenia brevis does not persist in freshwater."}[b["water"]]
-    return ("<h2>Red tide and water quality</h2><p>%s We do not post this week's conditions. FWC updates a daily sample map and a status report, and it points readers to the Mote beach conditions reports. The Florida Department of Health posts bacteria results and advisories on its Healthy Beaches map. Read those before you swim, and read the longer background on our <a href=\"/guides/red-tide/\">red tide guide</a>.</p>" % E(coast))
+    return (
+        "<h2>Red tide and water quality</h2>"
+        "<p>%s We do not state this week's cell counts or bacteria results on this page. "
+        "A quiet day on a saved page is not a green light to swim. "
+        "FWC updates a daily sample map and a status report, and it points readers to the Mote beach conditions reports. "
+        "The Florida Department of Health posts bacteria results and advisories on its Healthy Beaches map. "
+        "NWS posts rip current forecasts separately from beach warning flags. "
+        "Read those official sources, obey lifeguard flags and local advisories, and read the longer background on our "
+        "<a href=\"/guides/red-tide/\">red tide guide</a>.</p>"
+        "%s" % (E(coast), conditions_status_panel("Planning facts for this beach stay above. Live status rows stay Unknown here."))
+    )
 
 def related(b):
     bits = ['<a href="/beaches/">All beaches</a>',
@@ -414,13 +485,21 @@ def related(b):
 
 def beach_faqs(b):
     if b.get("faqs"):
-        return b["faqs"]
-    return [
-        ("Can I bring a dog to %s?" % b["name"], b["dogs_note"]),
-        ("Are there lifeguards at %s?" % b["name"], b["guard_note"] + " A lifeguard schedule can change. Read the agency page the week you go."),
-        ("Is there a beach wheelchair or an access mat at %s?" % b["name"], b["chair_note"] + " " + b["mat_note"]),
-        ("What does the agency say about parking at %s?" % b["name"], b["parking"] + " " + b["fills"]),
-    ]
+        faqs = list(b["faqs"])
+    else:
+        faqs = [
+            ("Can I bring a dog to %s?" % b["name"], b["dogs_note"]),
+            ("Are there lifeguards at %s?" % b["name"], b["guard_note"] + " A lifeguard schedule can change. Read the agency page the week you go."),
+            ("Is there a beach wheelchair or an access mat at %s?" % b["name"], b["chair_note"] + " " + b["mat_note"]),
+            ("What does the agency say about parking at %s?" % b["name"], b["parking"] + " " + b["fills"]),
+        ]
+    swim_q = "Is it safe to swim at %s today?" % b["name"]
+    swim_a = ("No page on this site answers that. Live water quality, flags, rip currents, and red tide stay Unknown here "
+              "unless a dated official source is shown. Conditions change. Obey lifeguard flags and local authority advisories, "
+              "and open the Florida Department of Health Healthy Beaches map, NWS rip current forecasts, and FWC red tide status.")
+    if not any(q == swim_q for q, _ in faqs):
+        faqs.append((swim_q, swim_a))
+    return faqs
 
 def beach_page(b):
     path = bpath(b)
@@ -459,8 +538,8 @@ def beach_page(b):
 <p>Our read follows the facts above. It is a planning note, not a rule of the park.</p>{compare_html}{end_html}
 {faq_html(faqs)}
 <section class="sources" aria-labelledby="src-h"><h2 id="src-h">Sources</h2>
-{src_list(b["sources"] + [FWC_FAQ, FWC_STATUS, FWC_SHELLS, FDOH])}
-<p class="note">Retrieved {verified_h}. Which FL Beach is not the park manager and is not affiliated with the agencies linked above. See <a href="/methodology/">how we check a page</a>.</p></section>
+{src_list(b["sources"] + [FWC_FAQ, FWC_STATUS, FWC_SHELLS, FDOH, FDOH_MAP, NWS_RIP])}
+<p class="note">Retrieved {verified_h}. Live status rows above stay Unknown unless a dated official reading is shown. Which FL Beach is not the park manager and is not affiliated with the agencies linked above. See <a href="/methodology/">how we check a page</a>.</p></section>
 {related(b)}</article>'''
     about = {"@type": ["Beach", "TouristAttraction"], "name": b["name"], "url": url(path),
              "description": clip(b["angle"]), "publicAccess": True,
@@ -825,7 +904,10 @@ def guides():
 <li>Beach conditions reports from Mote Marine Laboratory, which FWC lists as a complement to its own reports.</li>
 <li>The Florida Department of Health beach water map for enterococci, which is a different problem from red tide. The department describes an advisory when a sample over 70 colony forming units per 100 milliliters is confirmed by a resample.</li>
 </ul>
-<p>Gulf beaches in this guide sit on the coast with the long written record. Atlantic and Keys pages explain why a clear headline for the other coast is not enough. County pages sometimes add their own red tide link. Use that too.</p>''' + pack_reads(
+<p>Gulf beaches in this guide sit on the coast with the long written record. Atlantic and Keys pages explain why a clear headline for the other coast is not enough. County pages sometimes add their own red tide link. Use that too.</p>
+<p>Rip currents are a separate NWS product from red tide and from beach warning flags. Open the NWS rip current forecasts the day you go. A quiet red tide map is not a swimming clearance.</p>'''
+          + conditions_status_panel("This guide explains background and where to check. It does not freeze today's reading.")
+          + pack_reads(
               [
                   ("/beaches/anastasia/", "Anastasia State Park", "An Atlantic park. FWC says some Gulf blooms have reached this coast. We still do not post this week's count."),
                   ("/beaches/siesta-beach/", "Siesta Beach", "A Gulf beach whose county page links out for red tide instead of stating a count."),
@@ -840,10 +922,11 @@ def guides():
               '<p>Do not compare beaches by a saved cell count. Open <a href="https://myfwc.com/research/redtide/statewide/" rel="nofollow noopener">FWC current status</a> and the <a href="https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/water-quality/beach-water-quality/" rel="nofollow noopener">health department map</a>, then the beach page for parking and lifeguards. <a href="/beaches/anastasia/">Anastasia</a> and <a href="/beaches/siesta-beach/">Siesta Beach</a> are the two coasts in that pair.</p>',
               "Check the agency, then a beach",
           ),
-          [("Is the red tide bad at my beach today?", "We do not answer that on this site. Open the FWC status page and the daily sample map, then the health department map."),
+          [("Is the red tide bad at my beach today?", "We do not answer that on this site. The live status rows stay Unknown here. Open the FWC status page and the daily sample map, then the health department map, and obey lifeguard flags."),
            ("When does red tide usually happen?", "FWC says blooms most often form in late summer and early fall and can last into spring. They also occur outside that window."),
-           ("Does red tide reach the Atlantic side?", "FWC says some blooms have been carried by the Gulf Stream into the Atlantic, as far as Delaware.")],
-          [FWC_FAQ, FWC_STATUS, FWC_MAP, FWC_TOOLS, MOTE, FDOH, FDOH_MAP])
+           ("Does red tide reach the Atlantic side?", "FWC says some blooms have been carried by the Gulf Stream into the Atlantic, as far as Delaware."),
+           ("Does a clear red tide map mean it is safe to swim?", "No. Red tide is only one hazard. Check NWS rip current forecasts, beach warning flags, and Florida Department of Health bacteria advisories. Conditions change.")],
+          [FWC_FAQ, FWC_STATUS, FWC_MAP, FWC_TOOLS, MOTE, FDOH, FDOH_MAP, NWS_RIP])
 
     guide("/guides/best-shelling/", "Best Florida Beaches for Shelling | %s" % BRAND, "Beaches where the park page talks about shelling",
           "Florida beaches whose county or state park page mentions shells or beachcombing, plus the FWC rules on empty and live shells.",
@@ -1055,7 +1138,7 @@ def guides():
 <div class="tablewrap"><table class="stats">
 <thead><tr><th scope="col">Color, as counties name it</th><th scope="col">What the pages agree on</th><th scope="col">Where they do not</th></tr></thead>
 <tbody>
-<tr><th scope="row">Green</th><td>Low hazard. <a href="https://www.volusia.org/services/public-protection/beach-safety/beach-warning-flags.stml">Volusia County</a> says calm conditions, exercise caution. <a href="https://www.swfd.org/beach-safety/surf-conditions">South Walton Fire District</a> uses the same pair of words. <a href="https://www.fortlauderdale.gov/Government/Departments/Fire-Rescue/Organization/Ocean-Rescue">Fort Lauderdale Ocean Rescue</a> says conditions are calm and normal care is enough.</td><td><a href="https://www.usla.org/page/beach-warning-flags">USLA</a> does not list a green flag. It says the international guidelines left green out, because a flag should mark unusually challenging conditions rather than suggest the water is ever free of hazard. Volusia's explainer still says the program uses colors adopted by the International Lifesaving Federation. Those two official pages disagree. The statute points a Florida beach to DEP's flags, which include the low hazard row.</td></tr>
+<tr><th scope="row">Green</th><td>Low hazard. <a href="https://www.volusia.org/services/public-protection/beach-safety/beach-warning-flags.stml">Volusia County</a> says calm conditions, exercise caution. <a href="https://www.swfd.org/beach-safety/surf-conditions">South Walton Fire District</a> uses the same pair of words. <a href="https://www.fortlauderdale.gov/Government/Departments/Fire-Rescue/Organization/Ocean-Rescue">Fort Lauderdale Ocean Rescue</a> describes calm conditions on its page. This site does not treat green as a clearance to swim.</td><td><a href="https://www.usla.org/page/beach-warning-flags">USLA</a> does not list a green flag. It says the international guidelines left green out, because a flag should mark unusually challenging conditions rather than suggest the water is ever free of hazard. Volusia's explainer still says the program uses colors adopted by the International Lifesaving Federation. Those two official pages disagree. The statute points a Florida beach to DEP's flags, which include the low hazard row. Do not treat a green flag as permission.</td></tr>
 <tr><th scope="row">Yellow</th><td>Medium hazard. Moderate surf and/or currents. Volusia, South Walton, and Fort Lauderdale all say extra care.</td><td>USLA adds that weak swimmers are discouraged from entering. That sentence is USLA's, not the DEP sign's.</td></tr>
 <tr><th scope="row">Red</th><td>High hazard. High surf and/or strong currents.</td><td>Fort Lauderdale says swimmers are strongly discouraged. USLA says all swimmers are discouraged and anyone who enters should take great care. The DEP sign stops at the hazard description.</td></tr>
 <tr><th scope="row">Double red</th><td>The water is closed to the public. Volusia and South Walton say that in those words. The DEP sign's first row is "water closed to the public."</td><td>Fort Lauderdale also lists water pollution, the threat of lightning, or predatory fish as reasons that city may close the water or the beach. That list is on the city page. It is not in the statute and it is not on the DEP sign.</td></tr>
@@ -1112,12 +1195,13 @@ def home():
     sarasota = "".join('<li><a href="%s">%s</a></li>' % (bpath(b), E(b["name"])) for b in BEACHES if b["county"] == "sarasota")
     faqs = [
         ("Which Florida beach should I pick?", "There is no single best beach. Use the picker for the constraint that would ruin the day: region, dogs, lifeguards, a wheelchair or mat, shelling, or a kids playground or guarded swim. Then open the beach page and the agency link."),
-        ("Do you post today's red tide or bacteria results?", "No. FWC posts the current status and a daily sample map. The Florida Department of Health posts bacteria results. This site links those pages and does not freeze a cell count."),
+        ("Do you post today's red tide or bacteria results?", "No. Live water quality, flags, rip currents, and red tide stay Unknown on this site unless a dated official source is shown. FWC, NWS, and the Florida Department of Health publish the live readings. Obey lifeguard flags and local advisories."),
         ("Where do the parking, dog, and access facts come from?", "From the county or city park page, or the Florida State Parks page, linked on each beach. If a fee, an hour, or a fill time is not on that page, it is not on ours."),
+        ("Is any beach marked safe to swim?", "No. This site never marks a beach safe to swim. A green or low-hazard flag is not permission. Conditions change after a page loads."),
     ]
     body = f'''<section class="hero"><h1>Which Florida beach should you go to?</h1>
-<p class="answer">A per beach guide for people who need the practical answer: parking, shelling, red tide, wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts come from the county or state park page. Live conditions stay on FWC and the Florida Department of Health.</p>
-<p class="btnrow"><a class="btn" href="#picker">Pick a beach</a> <a class="btn alt" href="/guides/how-to-pick-a-florida-beach/">How to pick</a></p></section>
+<p class="answer">A per beach guide for people who need the practical answer: parking, shelling, red tide, wheelchairs and mats, dogs, lifeguards, restrooms, and who the beach suits. Facts come from the county or state park page. Live water quality, flags, rip currents, and red tide stay Unknown here unless a dated official source is shown.</p>
+<p class="btnrow"><a class="btn" href="#picker">Pick a beach</a> <a class="btn alt" href="/guides/how-to-pick-a-florida-beach/">How to pick</a> <a class="btn alt" href="/today/">Live status note</a></p></section>
 <form class="picker" id="picker" action="/beaches/">
 <h2>Beach picker</h2>
 <p>Choose what would ruin the day. The list uses the same facts as the beach pages.</p>
@@ -1145,7 +1229,9 @@ def home():
 <li><a href="/guides/best-for-accessibility/">Wheelchairs and mats</a></li>
 <li><a href="/guides/best-for-sunsets/">Sunset direction</a></li>
 <li><a href="/guides/beach-flag-colors/">Beach flag colors</a></li>
+<li><a href="/today/">Live beach status (Unknown / official links)</a></li>
 </ul>
+{conditions_status_panel("Homepage planning tools do not retrieve live hazard readings.")}
 <h2>Counties</h2><ul class="cols">{counties}</ul>
 <h2>Siesta Key and Sarasota</h2><p>Sarasota County is covered beach by beach, including Siesta Key accesses that differ on dogs, parking, and lifeguards.</p><ul class="cols">{sarasota}</ul>
 <h2>How the facts are chosen</h2><p>We cite the managing agency and leave out fees, hours, and fill times the page does not state. <a href="/methodology/">Sources and methods</a>.</p>
@@ -1161,6 +1247,35 @@ def simple(path, title, desc, h1, inner, crumb=None, noindex=False, legal=False)
                      article_ld(h1, path, published=pub, modified=mod), [("/", "Home"), (path, crumb or h1)],
                      noindex=noindex, legal=legal, og_type="article", lastmod=mod))
 
+def today_hold_page():
+    """LEGAL_HOLD_LIVE_CONDITIONS: keep /today/ as a 200 hold page with Unknown rows and official links."""
+    faqs = [
+        ("Do you show live tides or a swimming score here?", "No. Browser-fetched live readings are on hold. This page keeps official links and marks status Unknown."),
+        ("What should I check before entering the water?", "Florida Department of Health Healthy Beaches for bacteria, NWS rip current forecasts, FWC red tide status, and the flags and lifeguards at the beach. Conditions change."),
+        ("What if a reading is missing or stale?", "Treat it as Unknown. Do not fill the gap with a guess from this site."),
+    ]
+    body = (
+        '<article class="prose wide"><h1>Live beach status</h1>'
+        + byline(GATE_DATE_H)
+        + '<div class="answer"><p><strong>Fail closed.</strong> Which FL Beach does not mark a beach safe to swim. '
+        'Live water quality, flags, rip currents, and red tide stay <strong>Unknown</strong> on this page unless a dated official source is shown. '
+        'Browser-fetched live modules stay held under LEGAL_HOLD_LIVE_CONDITIONS pending safety review (see open pull request #15 overlap).</p></div>'
+        + conditions_status_panel("This URL stays live with content held rather than a 404. Official agencies remain the source of truth.")
+        + '<h2>Why the hold</h2><p>A pending site change would load NOAA tides, NWS alerts, and FWC samples in the browser. '
+        'Until that feature is reviewed against the swimming-safety gate, this page does not display those readings. '
+        'Parking, dogs, and lifeguard planning facts stay on each <a href="/beaches/">beach page</a>.</p>'
+        + faq_html(faqs)
+        + '<section class="sources" aria-labelledby="src-h"><h2 id="src-h">Sources</h2>'
+        + src_list(LIVE)
+        + '<p class="note">Hold dated %s. Which FL Beach is not affiliated with NOAA, NWS, FWC, or the Florida Department of Health.</p></section></article>' % GATE_DATE_H
+    )
+    pub, mod = hub_dates("/today/")
+    write("/today/", page("/today/", "Live Beach Status | %s" % BRAND,
+                          "Live water quality, flags, rip currents, and red tide stay Unknown here. Official FL DOH, NWS, and FWC links.",
+                          body,
+                          [article_ld("Live beach status", "/today/", published=pub, modified=mod), faq_ld(faqs)],
+                          [("/", "Home"), ("/today/", "Live status")], og_type="article", lastmod=mod))
+
 def about_legal():
     simple("/about/", "About %s" % BRAND, "What Which FL Beach is and how the beach guides are checked.", "About Which FL Beach", f'''
 {byline()}
@@ -1173,14 +1288,14 @@ def about_legal():
 {byline()}
 <h2>Managing agencies</h2><p>Beach facts come from the county or city parks page, or from the Florida State Parks experiences and amenities page for that park. The link is on the beach page. We checked those pages on {PUBLISHED_H}.</p>
 <h2>What we copy into the table</h2><p>Parking, including a price only when the page states one. Whether the agency says the lot fills. Shelling only when the page mentions shells or beachcombing. Dog rules in the words the page supports. Lifeguards only when the page says they are on duty or that they are not provided. Restrooms, beach wheelchairs and access mats the same way. If the page is silent, the table says so.</p>
-<h2>What we never freeze</h2><p>Current red tide cell counts, current bacteria advisories, and temporary closures. FWC and the Florida Department of Health publish those. Our <a href="/guides/red-tide/">red tide guide</a> explains the history and the links.</p>
+<h2>What we never freeze</h2><p>Current red tide cell counts, current bacteria advisories, beach flag colors of the day, rip current outlooks, and temporary closures. Those stay Unknown on this site unless a dated official source is shown. FWC, NWS, and the Florida Department of Health publish the live readings. Our <a href="/guides/red-tide/">red tide guide</a> and <a href="/today/">live status note</a> explain the links. This site does not mark a beach safe to swim.</p>
 <h2>Shells and health</h2><p>Shell rules follow the FWC recreational sea shell page. Health warnings about red tide are attributed to FWC or the health department. They are not medical advice from this site.</p>
 <h2>Our read of who a beach suits</h2><p>The "who it suits" line is our planning note from the published facts. It is labeled that way. It is not a rule of the park.</p>
 <h2>Corrections</h2><p><a href="/contact/">Email us</a> with the page address and the agency link that shows the change. We update the verified date when we recheck.</p>''', "Sources and methods")
     simple("/image-policy/", "Image Policy | %s" % BRAND, "How Which FL Beach handles graphics, social images, and AI generated news photos.", "Image policy", f'''
-<p>Last updated {TODAY_H}.</p>
+<p>Last updated {GATE_DATE_H}.</p>
 <h2>Graphics</h2><p>The logo and the social image are original graphics we drew for this site. They are not photographs of a beach, and they are not copies of a park map or logo.</p>
-<h2>Photos</h2><p>We do not copy park photography. When a guide uses a news style thumbnail, the image links here and carries a credit. Current thumbnails are hosted on this site under <code>/assets/images/guides/</code>, including <code>/assets/images/guides/shore-snorkeling-florida.jpg</code> <code>/assets/images/guides/beach-warning-flag.png</code> and <code>/assets/images/guides/beach-access-parking-dunes.png</code>.</p>
+<h2>Photos</h2><p>We do not copy park photography or unlicensed beach photos. When a guide uses a news style thumbnail, the image links here and carries a credit. Current thumbnails are hosted on this site under <code>/assets/images/guides/</code>, including <code>/assets/images/guides/shore-snorkeling-florida.jpg</code> <code>/assets/images/guides/beach-warning-flag.png</code> and <code>/assets/images/guides/beach-access-parking-dunes.png</code>. Those three files are AI generated illustrations labeled in context; they are not documentary photos of a named beach. Asset-level notes are in the repo <code>license-manifest.csv</code>.</p>
 <h2>AI generated images</h2><p>Guide thumbnails that are AI generated carry a visible credit that says AI generated image, link to this page, do not depict a real identifiable person, and are not presented as documentary photos of a named park. Until a guide has its own news photo, related read cards may use the site social graphic instead.</p>
 <h2>Names</h2><p>We do not display agency logos. Names identify places.</p>
 <p>If you believe a graphic uses your work, see the <a href="/copyright/">copyright policy</a> or <a href="/contact/">contact us</a>.</p>''', "Image policy")
@@ -1201,32 +1316,32 @@ def about_legal():
 <h2>Indemnity</h2><p>You agree to indemnify Joshua Israel Ventures LLC against claims arising from your misuse of the site or your breach of these terms.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of the State of Florida, without regard to conflict of law rules. Disputes will be resolved in the state or federal courts located in Florida, and you consent to their jurisdiction.</p>
 <h2>Changes</h2><p>We may update these terms. The date above is the latest version. Questions: <a href="/contact/">contact us</a>.</p>'''),
-    "/privacy/": ("Privacy Policy", f'''<p>Last updated {TODAY_H}. This policy explains how Which FL Beach (whichflbeach.com), a trade name of Joshua Israel Ventures LLC, a Florida limited liability company, handles information.</p>
-<h2>Analytics</h2><p>The public site uses Cloudflare Web Analytics and Google Analytics 4.</p>
-<p>Cloudflare Web Analytics counts visits. It does not use cookies and does not track you across sites. The launch build includes that beacon on every page. The preview build does not include it.</p>
-<p>Google Analytics 4 measures page visits for this site. The launch build loads the Google tag (gtag) only after you accept the cookie banner. Until then, Google Consent Mode v2 defaults are denied for ad storage, ad user data, ad personalization, and analytics storage. If you accept, analytics storage is set to granted and the tag loads for our GA4 property. Ad storage stays denied until advertising consent is collected. If you reject, the tag is not loaded. Use the Cookie settings link in the footer to change your choice. That choice is stored in local storage in your browser. The preview build does not include Google Analytics 4.</p>
+    "/privacy/": ("Privacy Policy", f'''<p>Last updated {GATE_DATE_H}. This policy explains how Which FL Beach (whichflbeach.com), a trade name of Joshua Israel Ventures LLC, a Florida limited liability company, handles information.</p>
+<h2>Analytics</h2><p>The public launch build can load Cloudflare Web Analytics and Google Analytics 4. Both stay off until you Accept on the cookie banner. Reject, a Global Privacy Control (GPC) signal, or withdrawing consent keeps them off. The preview build does not include either.</p>
+<p>Cloudflare Web Analytics counts visits. It does not use cookies and does not track you across sites. The beacon script is requested only after Accept.</p>
+<p>Google Analytics 4 measures page visits for this site. The launch build loads the Google tag (gtag) only after you Accept. Until then, Google Consent Mode v2 defaults are denied for ad storage, ad user data, ad personalization, and analytics storage. If you accept, analytics storage is set to granted and the tag loads for our GA4 property. Ad storage stays denied. Page location sent to GA4 is limited to origin and path (query strings and personal fields are not sent). If you reject or withdraw, the tag is not loaded or analytics storage returns to denied. Use the Cookie settings link in the footer to change your choice. That choice is stored in local storage in your browser.</p>
 <h2>Contact</h2><p>If you email {CONTACT}, we use your message and your address to reply. We keep them only as long as we need for that reply and for a record of a correction.</p>
-<h2>Advertising</h2><p>Which FL Beach uses Google AdSense account {ADSENSE_PUB}. The site includes the AdSense script and a google-adsense-account meta tag so Google can verify the property. We have not placed ad units on pages yet, so you should not see display ads today.</p>
-<h2>Google advertising cookies and your choices</h2><p>Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a>. Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. For more information, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
-<p>When ad units go live, Google and its partners may use cookies or similar technology to serve and measure ads, including ads based on prior visits to this or other sites. You can opt out of personalized advertising at Google Ads Settings and at aboutads.info. Where the law requires it, we will ask for consent before advertising cookies are set. Our Consent Mode defaults keep ad storage denied until that consent step is added. Publisher details also appear in the site root ads.txt file.</p>
+<h2>Advertising</h2><p>Which FL Beach holds Google AdSense publisher id {ADSENSE_PUB}. As of {GATE_DATE_H} the AdSense script and google-adsense-account meta tag are detached from pages, ads.txt has no publisher line, and no display ad units are placed. You should not see Google ads from this site today.</p>
+<h2>Google advertising cookies and your choices</h2><p>When ad units are reattached later, third-party vendors, including Google, may use cookies to serve and measure ads. You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="nofollow noopener">Google Ads Settings</a> or <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info/choices</a>. For more information, see <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">how Google uses information from sites or apps that use its services</a>.</p>
+<p>Where the law requires it, we will ask for consent before advertising cookies are set. Consent Mode defaults keep ad storage denied until that consent step is added. Serving personalized AdSense ads in the EEA, UK, or Switzerland requires a Google-certified CMP; that CMP is not installed on this site today.</p>
 <p>An advertiser does not choose beach facts. See the <a href="/ad-disclosure/">advertising disclosure</a>.</p>
-<h2>Cookies</h2><p>Which FL Beach itself sets no cookies. Google Analytics 4 may set cookies only after you accept. Cloudflare Web Analytics does not use cookies. When AdSense ad units are active and consent is granted, Google may set advertising cookies. The site works if your browser blocks cookies.</p>
+<h2>Cookies</h2><p>Which FL Beach itself sets no cookies. Google Analytics 4 may set cookies only after you accept. Cloudflare Web Analytics does not use cookies and loads only after Accept. When AdSense ad units are active and consent is granted, Google may set advertising cookies. The site works if your browser blocks cookies.</p>
 <h2>Hosting</h2><p>The site is hosted on GitHub Pages, which may log IP addresses for security and operations.</p>
 <h2>Your rights</h2><p>You can ask us to access, correct or delete personal information we hold. Email <a href="mailto:{CONTACT}">{CONTACT}</a>. Residents of some states and countries may have additional rights, which we will honor.</p>
 <h2>Children</h2><p>The site is for a general audience and is not directed at children under 13. We do not knowingly collect personal information from children.</p>
 <h2>Changes</h2><p>We will post changes here with a new date.</p>'''),
-    "/disclaimer/": ("Disclaimer", f'''<p>Last updated {D}.</p>
-<h2>Not a park agency</h2><p>Which FL Beach is independent. It is not affiliated with, endorsed by, or speaking for any county, city, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, or the Florida Department of Health. Names identify places.</p>
-<h2>Rules and conditions change</h2><p>Fees, hours, lifeguard schedules, dog rules and access equipment change. Our pages reflect the sources on the date shown. The agency page and the signs at the beach control.</p>
-<h2>No live conditions, and no medical advice</h2><p>We do not state current red tide or bacteria conditions. Health notes are summaries of agency pages, not medical advice. Talk to a clinician about your own health. Suitability notes are our planning opinions.</p>
+    "/disclaimer/": ("Disclaimer", f'''<p>Last updated {GATE_DATE_H}.</p>
+<h2>Not a park agency</h2><p>Which FL Beach is independent. It is not affiliated with, endorsed by, or speaking for any county, city, Florida State Parks, the Florida Fish and Wildlife Conservation Commission, the Florida Department of Health, or the National Weather Service. Names identify places.</p>
+<h2>Rules and conditions change</h2><p>Fees, hours, lifeguard schedules, dog rules, access equipment, water quality, beach flags, rip currents, and red tide change. Our pages reflect the sources on the date shown. The agency page, the signs at the beach, and lifeguard flags control.</p>
+<h2>No swimming clearance, and no medical advice</h2><p>This site does not say a beach is safe to swim. Live water quality, flags, rip currents, and red tide are marked Unknown unless a dated official source is shown. Missing or stale data stays Unknown (fail closed). Health notes are summaries of agency pages, not medical advice. Talk to a clinician about your own health. Suitability notes are our planning opinions, not a clearance to enter the water.</p>
 <h2>Accuracy</h2><p>We cite sources and omit what we cannot verify. Errors still happen. <a href="/contact/">Report one</a> and we will correct a verified mistake.</p>
 <h2>Limitation of liability</h2><p>To the extent permitted by law, Joshua Israel Ventures LLC is not liable for loss from reliance on this site. See the <a href="/terms/">terms of use</a>.</p>'''),
     "/copyright/": ("Copyright and DMCA Policy", f'''<p>Last updated {D}. Original text, design and compilations on Which FL Beach are owned by Joshua Israel Ventures LLC. Facts are cited to their sources. The site does not reproduce park photos. See the <a href="/image-policy/">image policy</a>.</p>
 <h2>Reporting infringement</h2><p>If you believe material on this site infringes your copyright, email <a href="mailto:{CONTACT}">{CONTACT}</a> with: your name and contact details; a description of the copyrighted work; the URL of the material; a statement that you have a good faith belief the use is not authorized; a statement, under penalty of perjury, that the notice is accurate and that you are the owner or authorized to act for the owner; and your physical or electronic signature. We will review notices and remove or disable material where that is the right step.</p>
 <h2>Counter notice</h2><p>If your material was removed and you believe that was a mistake, you may send a counter notice to the same address with the details required by 17 U.S.C. section 512(g).</p>
 <h2>Repeat infringement</h2><p>We will act against repeat infringement where that is appropriate.</p>'''),
-    "/ad-disclosure/": ("Advertising and Affiliate Disclosure", f'''<p>Last updated {TODAY_H}. Which FL Beach is free to use. The site is prepared for Google AdSense (publisher {ADSENSE_PUB}) and publishes an ads.txt line for that account. Display ad units are not placed on pages yet, so you should not see ads in the guides today. The site has no affiliate links.</p>
-<p>When ads appear they will be separate from the guides and labeled. An advertiser will not change a beach fact. If we add a paid link we will label it.</p>
+    "/ad-disclosure/": ("Advertising and Affiliate Disclosure", f'''<p>Last updated {GATE_DATE_H}. Which FL Beach is free to use. The site holds Google AdSense publisher id {ADSENSE_PUB}. As of this date the AdSense script is detached, ads.txt has no publisher line, and display ad units are not placed, so you should not see ads in the guides today. The site has no affiliate links.</p>
+<p>When ads are reattached they will be separate from the guides and labeled. An advertiser will not change a beach fact. If we add a paid link we will label it. Personalized ads in the EEA, UK, or Switzerland need a Google-certified CMP, which is not installed today.</p>
 <h2>Editorial independence</h2><p>No park agency pays for a mention. Questions: <a href="/contact/">contact us</a>.</p>'''),
     }
     for p, (t, inner) in legal.items():
@@ -1323,7 +1438,7 @@ def main():
             raise SystemExit("bad region or county on %s" % b["slug"])
     for b in BEACHES:
         beach_page(b)
-    beaches_index(); region_pages(); county_pages(); guides(); home(); about_legal(); not_found(); extras()
+    beaches_index(); region_pages(); county_pages(); guides(); home(); today_hold_page(); about_legal(); not_found(); extras()
     if LAUNCH and not GA4_ID:
         print("WARNING: GA4_ID is empty. check.py --launch fails until you set a G- measurement ID.")
     print(len(BEACHES), "beaches", len(PAGES), "sitemap urls", "LAUNCH" if LAUNCH else "PREVIEW")

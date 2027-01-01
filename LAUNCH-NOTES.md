@@ -4,7 +4,7 @@ whichflbeach.com is a static site. Page paths stay root-relative (`/assets/...`,
 
 `GA4_ID` in `_build/build.py` is a public GA4 measurement ID. It is an empty string until you paste yours (`G-XXXXXXXXXX`). Do not put API secrets in the repo.
 
-`python3 _build/check.py --launch` exits 1 while `GA4_ID` is empty. It also exits 1 if any page is missing the Cloudflare Web Analytics beacon or the GA4 loader (`gtag/js`, Consent Mode v2 defaults denied, `assets/consent.js`).
+`python3 _build/check.py --launch` exits 1 while `GA4_ID` is empty. It also exits 1 if any page is missing the Cloudflare Web Analytics loader (`loadCFBeacon` + token + `beacon.min.js` URL string), the GA4 loader (`gtag/js`, Consent Mode v2 defaults denied, `page_location` stripping, `assets/consent.js`), or the Cookie settings footer link. The beacon and gtag scripts are fetched only after Accept.
 
 ## Launch commands
 

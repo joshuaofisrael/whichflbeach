@@ -48,7 +48,8 @@ def needs_faq(rel):
     return False
 
 GA4 = read_ga4()
-files = [f for f in glob.glob(ROOT + "/**/*.html", recursive=True) if "/_build/" not in f]
+files = [f for f in glob.glob(ROOT + "/**/*.html", recursive=True)
+         if "/_build/" not in f and "/node_modules/" not in f]
 for f in files:
     h = open(f, encoding="utf-8").read()
     rel = os.path.relpath(f, ROOT)
@@ -76,12 +77,15 @@ for f in files:
     else:
         descs.setdefault(dtext, []).append(rel)
     if LAUNCH:
-        if "static.cloudflareinsights.com/beacon.min.js" not in h:
+        # Beacon script URL may be injected only after Accept; token + loader must still exist.
+        if "window.loadCFBeacon" not in h or "CF_BEACON_TOKEN" not in h or "static.cloudflareinsights.com/beacon.min.js" not in h:
             print("nobeacon", rel); bad += 1
         if "https://www.googletagmanager.com/gtag/js?id=" not in h or "window.loadGA4" not in h:
             print("noga4", rel); bad += 1
         if "gtag('consent', 'default'" not in h or "'analytics_storage': 'denied'" not in h:
             print("noconsent", rel); bad += 1
+        if "page_location" not in h or "cleanPageLocation" not in h:
+            print("nopageloc", rel); bad += 1
         if 'src="/assets/consent.js' not in h:
             print("noconsentjs", rel); bad += 1
         if 'id="cookie-settings"' not in h or ">Cookie settings<" not in h:
